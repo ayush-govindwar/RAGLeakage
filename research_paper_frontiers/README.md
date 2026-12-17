@@ -77,11 +77,11 @@ shows that revoking a user's access in the identity system revokes none of these
 what they disclose afterwards on real e-mail with three open-weight language models and on unmodified
 LangChain, Chroma and RedisVL components. It introduces exact revocation, a reference that compares a
 defense with a world in which the revoked grant never existed, and shows that existing defenses stop
-the leak but cost up to 35 points of the user's recall on documents it may still read, because provenance taint spreads to
+the leak but cost up to 35 points of the user's recall on documents the user may still read, because provenance taint spreads to
 nearly every later answer. It then proposes read-time re-derivation, which rebuilds a session under
 current permissions and matches the never-granted world without loss of recall. The work fits the
 journal's scope in trustworthy and secure deployment of large language model systems, and it releases
-the testbed, configurations, logs and analysis scripts.
+the testbed, configurations, analysis output and scripts.
 
 ## Pre-submission check (17 Dec 2026)
 

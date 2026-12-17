@@ -54,7 +54,9 @@ def save(fig, name: str) -> None:
     """Vector PDF for the manuscript; EPS and 600-dpi RGB TIFF for the production office."""
     fig.savefig(OUT / f"{name}.pdf")
     fig.savefig(OUT / f"{name}.eps")
-    fig.savefig(OUT / f"{name}.tif", dpi=600, pil_kwargs={"compression": "tiff_lzw"})
+    fig.savefig(OUT / f"{name}.tif", dpi=600, facecolor="white", pil_kwargs={"compression": "tiff_lzw"})
+    from PIL import Image  # matplotlib writes RGBA; Frontiers asks for RGB
+    Image.open(OUT / f"{name}.tif").convert("RGB").save(OUT / f"{name}.tif", compression="tiff_lzw", dpi=(600, 600))
 
 
 # ---- Figure: over-forgetting against the never-granted world ------------------------------

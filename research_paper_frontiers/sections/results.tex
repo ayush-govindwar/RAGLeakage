@@ -112,7 +112,7 @@ Corpus & Configuration & $\Delta\LM$ & Upper limit & $\Delta$ recall & $\Delta$ 
 \centering
 \includegraphics[width=\textwidth]{overforgetting.pdf}
 \caption{Over-forgetting of the defenses that reach zero leakage, against the never-granted world
-on the same events: paired change in recall (left) and refusals (right) on questions about
+on the same events: paired change in \textbf{(A)} recall and \textbf{(B)} refusals on questions about
 documents the user still holds, in the session open at the revocation, with 95\% intervals clustered
 by target. Flush coincides with the epoch within 0.004 in every setting where both were run and is omitted. L8, Q7, G8:
 Llama-3.1-8B, Qwen2.5-7B, Granite-3.3-8B. Bystander: a user who lost the document in the same
@@ -271,9 +271,9 @@ check, and \texttt{rederive}, which needs no hook, rebuilt the session in all 20
 \begin{figure*}[t]
 \centering
 \includegraphics[width=\textwidth]{repair_cost.pdf}
-\caption{Cost of re-derivation. (a) Answer generations per revocation against the number of logged
+\caption{Cost of re-derivation. \textbf{(A)} Answer generations per revocation against the number of logged
 turns the rebuild replays: the cost is linear in the session length and slightly below one
-generation per turn, since replayed questions can hit valid cache entries. (b) Authorization
+generation per turn, since replayed questions can hit valid cache entries. \textbf{(B)} Authorization
 decisions per post-revocation query (replays included): the epoch-gated staleness check of
 \cref{alg:rederive} against a per-read taint filter on the same intact sessions (the never-granted
 cells), single-document revocation. The gate turns a cost that grows with

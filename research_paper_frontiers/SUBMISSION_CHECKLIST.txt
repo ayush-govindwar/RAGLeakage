@@ -1,0 +1,87 @@
+FRONTIERS IN ARTIFICIAL INTELLIGENCE - SUBMISSION CHECKLIST
+
+Manuscript: "Afterimage: post-revocation leakage and exact revocation of derived state in
+multi-tenant retrieval-augmented generation"
+Article type: Original Research
+
+
+1. BEFORE SUBMITTING (both are required)
+
+[ ] Code link. The paper's Data availability statement points to
+    https://github.com/Mohit-Talgotra/RAGLeakage . Merge branch "guard" of
+    ayush-govindwar/RAGLeakage into that repository's main branch first. Until then the link
+    shows the October 2026 version without the paper's results.
+
+[ ] Every author confirms, in main.tex / main.pdf:
+    - the spelling of their name;
+    - their roles under "Author contributions" (a draft);
+    - "Funding": the paper says there was none. Declare any grant or university money used for
+      the GPU time or the publication fee;
+    - the "Generative AI statement" and "Acknowledgments": they say Claude Opus 5.5 (Anthropic)
+      was used to draft and edit text, write analysis scripts and check numbers and references.
+      Frontiers requires this disclosure; adjust the wording if needed but keep it.
+
+
+2. WHERE
+
+https://www.frontiersin.org/journals/artificial-intelligence -> "Submit your manuscript"
+Section: "Computational Linguistics and Natural Language Processing" (or "Machine Learning").
+There is no security section.
+
+
+3. FILES TO UPLOAD (all in this folder)
+
+Manuscript:  main.tex, main.pdf, references.bib
+             (Frontiers asks for exactly these three for a LaTeX submission. main.tex is one
+             self-contained file.)
+Figures:     Figures.zip  (Figure 1.tif, Figure 2.tif, Figure 3.tif; 600 dpi, RGB, 180 mm
+             wide), uploaded as file type "Supplementary Material Presentation".
+Keep:        latex_source.zip - the complete compilable source (class, style, figures as PDF).
+             Upload it only if production asks for source files; it also opens in Overleaf.
+
+
+4. SUBMISSION FORM
+
+Running title:  Exact revocation of derived state
+Authors, in this order (all: School of Computer Science and Engineering, Vellore Institute of
+Technology, Vellore, India):
+  1. Ayush Amit Govindwar   - equal first author - e-mail: ______________________
+  2. Vipin Chandran         - equal first author - e-mail: ______________________
+  3. Mohit Talgotra         - equal first author - e-mail: ______________________
+  4. Bala Krishnan Raghupathy                    - r.balakrishnan@vit.ac.in
+  5. Sivaranjani A          - corresponding      - sivaranjani.a@vit.ac.in
+Abstract:       copy it from page 1 of main.pdf (four labelled parts).
+Keywords (8):   retrieval-augmented generation; access control; revocation; large language
+                models; chat memory; semantic cache; provenance; machine unlearning
+Counts:         about 11,700 words (limit 12,000); 3 figures; 10 tables.
+Funding:        none (unless an author says otherwise, see 1).
+Conflicts:      none.
+Ethics:         not required (public data, no human participants).
+Scope statement (the form asks for one of about 200 words):
+
+Applications built on retrieval-augmented generation serve several users and roles from one
+document collection, and they copy that collection's permissions and content into derived state:
+an index with access-control lists, a semantic cache, and chat memory with model-written
+summaries. This manuscript shows that revoking a user's access in the identity system revokes
+none of these copies, and measures what they disclose afterwards on real e-mail with three
+open-weight language models and on unmodified LangChain, Chroma and RedisVL components. It
+introduces exact revocation, a reference that compares a defense with a world in which the
+revoked grant never existed, and shows that existing defenses stop the leak but cost up to 35
+points of the user's recall on documents the user may still read, because provenance taint
+spreads to nearly every later answer. It then proposes read-time re-derivation, which rebuilds a
+session under current permissions and matches the never-granted world without loss of recall.
+The work fits the journal's scope in trustworthy and secure deployment of large language model
+systems, and it releases the testbed, configurations, analysis output and scripts.
+
+
+5. COST
+
+Article processing charge: CHF 2,695, charged only if the paper is accepted. Before submitting,
+check whether VIT has an institutional agreement with Frontiers, or apply for a fee waiver at
+submission if needed.
+
+
+6. OPTIONAL
+
+Frontiers encourages, but does not require, uploading the prompts and outputs of the generative
+AI tool as supplementary material.
