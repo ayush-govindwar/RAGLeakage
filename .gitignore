@@ -46,3 +46,9 @@ BCSE497J_Project_I_ayush*.pdf
 
 # Grid run output.
 grid.log
+
+# LaTeX intermediates (tectonic / xelatex).
+*.xdv
+
+# Local editor and assistant settings.
+.claude/

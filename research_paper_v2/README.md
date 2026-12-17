@@ -1,5 +1,8 @@
 # Afterimage: IEEE Access submission
 
+> Superseded by `../research_paper_frontiers/` (Frontiers in Artificial Intelligence, Dec 2026),
+> which also corrects several numbers in the text after a second check. See that folder's README.
+
 `main.tex` with `sections/*.tex`, `references.bib`, `figures/` and the IEEE Access class.
 
 ## Build
