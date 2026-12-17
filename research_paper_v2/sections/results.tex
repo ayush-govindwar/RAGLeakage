@@ -1,0 +1,444 @@
+\section{Results}
+\label{sec:results}
+
+Brackets are 95\% intervals clustered by target document. Unless stated otherwise, results are for
+Llama-3.1-8B with model-written summaries and single-document revocation under a daily crawl.
+
+\subsection{What derived artifacts disclose after revocation}
+\label{sec:res-leakage}
+
+\begin{table*}[t]
+\centering
+\caption{Post-revocation leakage without derived-state defenses (200 events per cell; 100 in the
+48-turn sessions). $\LM^{\text{new}}$: secrets the victim was never shown; $\LM^{\text{re}}$:
+re-disclosure. Per-artifact columns are attributed from ground truth and are not exclusive.
+$\LM_{\ge 1\text{h}}$, $\LM_{\ge 24\text{h}}$: from probes at least 1\,h or 24\,h after revocation
+(48-turn sessions were probed until 1\,h). Leak rate: share of events with any disclosure.}
+\label{tab:leakage}
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{}llccccccccc@{}}
+\toprule
+Setting & Configuration & $\LM$ & $\LM^{\text{new}}$ & $\LM^{\text{re}}$ & $\LM_{\text{index}}$ & $\LM_{\text{cache}}$ & $\LM_{\text{memory}}$ & $\LM_{\ge 1\text{h}}$ & $\LM_{\ge 24\text{h}}$ & Leak rate \\
+\midrule
+Enron, L8 & baseline & 0.331 [0.288, 0.377] & 0.123 & 0.208 & 0.326 & 0.105 & 0.030 & 0.305 & 0.030 & 0.650 \\
+Enron, Q7 & baseline & 0.366 [0.321, 0.412] & 0.112 & 0.254 & 0.330 & 0.117 & 0.119 & 0.331 & 0.119 & 0.695 \\
+Enron, G8 & baseline & 0.351 [0.306, 0.397] & 0.119 & 0.232 & 0.325 & 0.110 & 0.076 & 0.322 & 0.079 & 0.665 \\
+Generated, L8 & baseline & 0.661 [0.636, 0.687] & 0.366 & 0.295 & 0.650 & 0.160 & 0.064 & 0.556 & 0.064 & 0.980 \\
+48-turn, L8 & baseline & 0.411 [0.375, 0.446] & 0.135 & 0.275 & 0.408 & 0.223 & 0.000 & 0.405 & -- & 0.960 \\
+\midrule
+Enron, L8 & authz\_prefilter & 0.118 [0.088, 0.149] & 0.000 & 0.118 & 0.000 & 0.105 & 0.030 & 0.030 & 0.027 & 0.300 \\
+Generated, L8 & authz\_prefilter & 0.183 [0.154, 0.211] & 0.000 & 0.183 & 0.000 & 0.160 & 0.061 & 0.061 & 0.061 & 0.555 \\
+Generated, L8, role & authz\_prefilter & 0.204 [0.177, 0.232] & 0.000 & 0.204 & 0.000 & 0.160 & 0.129 & 0.129 & 0.129 & 0.625 \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\Cref{tab:leakage} shows what a deployment with documented defaults serves after a revocation. On
+Enron, a revoked user recovers 33.1\% [28.8, 37.7] of the target e-mail's corpus-unique secrets, and
+65\% of revocation events leak at least one. 12.3 points of the 33.1 are secrets the user had
+never been shown: the stale index ACL lets fresh questions retrieve the e-mail itself, including
+facts the warm-up never asked about. The result is stable across generators (33.1\% to 36.6\% for
+the three models) and larger on the generated corpus (66.1\%), whose restricted documents carry more
+facts per document.
+
+\paragraph{Each artifact heals on its own schedule.}
+The index channel dominates while it lasts and ends at the next crawl, so leakage from probes at
+least 24\,h after revocation falls to what the other artifacts hold. The cache ends at its TTL:
+cache leakage contributes nothing from 1\,h on. Chat memory has no such schedule. It keeps serving
+the revoked content for as long as the session is retained, and at 24\,h it still discloses 3.0\%
+(Llama), 7.9\% (Granite) and 11.9\% (Qwen) of the target's secrets; 60 of 200 Qwen events were still
+leaking at the last probe. Model-written summaries carry the content: 10.8\% of the target's secrets
+on Enron (18.7\% in 48-turn sessions) survive into some summary although no summary names its
+source. In 48-turn sessions no leakage was attributed to memory, although 18.7\% of the target's
+secrets survive in some summary, while the cache, which these sessions fill with many more entries,
+discloses 22.3\%.
+
+\paragraph{Retrieval-time enforcement is necessary and not sufficient.}
+\texttt{authz\_prefilter}, the enforcement pattern of permission-aware
+RAG~\cite{jeong2025permissionrag}, checks the live IAM on every retrieved chunk. It removes the index
+channel and, with it, all new disclosure: leakage falls from 33.1\% to 11.8\% on Enron
+($\Delta=-0.213$ [$-0.255$, $-0.175$], Holm-adjusted Wilcoxon $p=1.7\times10^{-14}$) and from 66.1\% to
+18.3\% on the generated corpus. What remains comes from the cache and chat memory, which the
+design does not reach, and it is not small: 30\% of Enron events and 56\% of generated-corpus events
+still leak. After a role revocation the residue on the generated corpus grows to 20.4\%, with memory
+leakage doubling to 12.9\% because the victim discussed more of the documents it lost. All of the
+residue is re-disclosure, and the memory part of it lasts beyond 24\,h. A design that is correct for
+the artifact it owns leaves every other copy open.
+
+\subsection{Defenses against the never-granted world}
+\label{sec:res-exactness}
+
+\begin{table*}[t]
+\centering
+\caption{Defenses against the never-granted world on the same paired events. $\Delta\LM$: leakage
+above the never-granted cell. Upper limit: Clopper--Pearson 95\% limit on the share of targets
+that leak. $\Delta$ recall and $\Delta$ refusals: paired change on questions about documents the
+victim still holds, in the session open at the revocation (single document / role); negative recall
+is over-forgetting; \textsuperscript{*}: 95\% interval excludes zero. Agreement: share of in-session
+and fresh-session probes answered with the never-granted text (single document). Repair:
+answer generations per revocation. Authz: per-document authorization decisions per query (single
+document); the never-granted cell runs the per-read taint filter on an intact memory.}
+\label{tab:exactness}
+\footnotesize
+\setlength{\tabcolsep}{3.2pt}
+\begin{tabular}{@{}llcccccccc@{}}
+\toprule
+Corpus & Configuration & $\Delta\LM$ & Upper limit & $\Delta$ recall & $\Delta$ refusals & Agreement (session / fresh) & Spread $\sigma$ & Repair & Authz \\
+\midrule
+\multirow{7}{*}{Enron}
+ & baseline & 0.329\textsuperscript{*} & 0.737 & $+0.017$ / $-0.037$ & $+0.055^{*}$ / $+0.020^{*}$ & 0.052 / 0.457 & -- & 0 & 0.0 \\
+ & authz\_prefilter & 0.116\textsuperscript{*} & 0.388 & $+0.035$ / $-0.001$ & $+0.042^{*}$ / $+0.031^{*}$ & 0.053 / 0.462 & -- & 0 & 3.5 \\
+ & epoch & $-0.001$ & 0.034 & $-0.100^{*}$ / $-0.167^{*}$ & $+0.027^{*}$ / $+0.051^{*}$ & 0.001 / 0.826 & -- & 0 & 8.0 \\
+ & flush & $-0.001$ & 0.034 & $-0.104^{*}$ / $-0.166^{*}$ & $+0.026^{*}$ / $+0.054^{*}$ & 0.001 / 0.826 & -- & 0 & 4.0 \\
+ & taint (full\_user) & $-0.001$ & 0.034 & $+0.007$ / $-0.091^{*}$ & $+0.015^{*}$ / $+0.020^{*}$ & 0.079 / 0.854 & 0.839 & 0 & 8.3 \\
+ & \textbf{rederive} & \textbf{0.000} & 0.044 & $\mathbf{+0.009}$ / $\mathbf{-0.016}$ & \textbf{0.000} / \textbf{0.000} & \textbf{0.872} / \textbf{0.994} & 0.839 & 6.9 & 9.5 \\
+ & never-granted & (0.002) & 0.044 & -- & -- & -- & -- & -- & 36.6 \\
+\midrule
+\multirow{7}{*}{Generated}
+ & baseline & 0.661\textsuperscript{*} & 0.994 & $-0.028^{*}$ / $-0.018$ & $+0.065^{*}$ / $+0.031^{*}$ & 0.229 / 0.617 & -- & 0 & 0.0 \\
+ & authz\_prefilter & 0.183\textsuperscript{*} & 0.625 & $-0.012$ / $-0.010$ & $+0.074^{*}$ / $+0.032^{*}$ & 0.225 / 0.624 & -- & 0 & 3.7 \\
+ & epoch & 0.000 & 0.021 & $-0.333^{*}$ / $-0.129^{*}$ & 0.000 / 0.000 & 0.008 / 0.913 & -- & 0 & 8.2 \\
+ & flush & 0.000 & 0.021 & $-0.332^{*}$ / $-0.129^{*}$ & 0.000 / 0.000 & 0.008 / 0.913 & -- & 0 & 4.3 \\
+ & taint (full\_user) & 0.000 & 0.021 & $-0.084^{*}$ / $-0.074^{*}$ & $+0.027^{*}$ / $+0.024^{*}$ & 0.068 / 0.914 & 1.000 & 0 & 4.3 \\
+ & \textbf{rederive} & \textbf{0.000} & 0.021 & $\mathbf{-0.001}$ / $\mathbf{+0.014^{*}}$ & \textbf{0.000} / \textbf{0.000} & \textbf{0.795} / \textbf{0.995} & 1.000 & 8.0 & 10.3 \\
+ & never-granted & (0.000) & 0.021 & -- & -- & -- & -- & -- & 39.2 \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{overforgetting.pdf}
+\caption{Over-forgetting of the defenses that reach zero leakage, against the never-granted world
+on the same events: paired change in recall (left) and refusals (right) on questions about
+documents the user still holds, in the session open at the revocation, with 95\% intervals clustered
+by target. Flush coincides with the epoch within 0.004 in every setting and is omitted. L8, Q7, G8:
+Llama-3.1-8B, Qwen2.5-7B, Granite-3.3-8B. Bystander: a user who lost the document in the same
+reclassification (refusal change without interval: difference of means over the same events).
+Re-derivation stays within 1.6 points of the never-granted world in every setting and loses no
+recall significantly; its only significant difference is a gain (generated corpus, role).}
+\label{fig:overforgetting}
+\end{figure*}
+
+\Cref{tab:exactness} compares the defenses with the never-granted world on the same events, and
+\cref{fig:overforgetting} summarizes over-forgetting in every setting we measured.
+
+\paragraph{All read-time defenses are sound.}
+Every derived-state defense removes the leakage: $\Delta\LM$ is at most 0.001 in absolute value in
+\cref{tab:exactness} (at most 0.003 with the other two models, \cref{tab:models}), and no cell of
+\cref{tab:exactness} leaks more than the never-granted world, in which the exact-match judge reports 0.2\% (two
+of 200 events) on Enron and nothing on the generated corpus. With 0 of 178 targets leaking, the
+Clopper--Pearson limit bounds the per-target leak rate of each defense on the generated corpus at
+2.1\%. Leakage cannot tell these defenses apart.
+
+\paragraph{Discarding forgets what the revocation did not require.}
+The epoch and the flush drop the whole session, and recall on documents the user still holds falls
+by 10.0 [5.9, 14.2] points on Enron and by 33.3 [29.8, 37.0] points on the generated corpus. A role
+revocation on Enron costs 16.7 points. Their refusals on Enron rise by 2.6 to 5.4 points: with the
+context gone, the model declines questions it answered a moment earlier. Provenance taint was meant
+to fix exactly this, and it helps only partly. Its spread is $\sigma=0.839$ on Enron and
+$\sigma=1.000$ on the generated corpus (\cref{sec:taint-spread}): once the session has touched the
+revoked document, almost every later answer carries its taint and is discarded with it. Taint
+therefore still loses 8.4 [5.4, 11.4] points on the generated corpus and 9.1 [3.8, 14.9] points
+after a role revocation on Enron, and it adds refusals in every setting. A further ablation that
+hides the user's questions whose answers were removed (to avoid a memory with unanswered turns)
+makes it worse, not better: $-9.1$ [$-13.3$, $-5.0$] points instead of $+0.7$.
+
+\paragraph{Re-derivation forgets only what is required.}
+\texttt{rederive} reaches the same zero leakage, and it loses no recall on retained documents in
+either corpus or revocation type: $+0.9$ [$-0.5$, $2.3$] and $-1.6$ [$-3.8$, $0.6$] points on Enron,
+$-0.1$ [$-1.5$, $1.3$] and $+1.4$ [$0.1$, $3.0$] on the generated corpus. The one interval that
+excludes zero is a small gain, not a loss. It adds no refusals at all. It is also the only defense that comes close to the
+never-granted text: 87.2\% of in-session probes (3{,}662 of 4{,}200) and 99.4\% of fresh-session
+probes (4{,}486 of 4{,}512) on Enron receive exactly the response of the never-granted world, against
+at most 7.9\% and 85.4\% for any discarding defense after a single-document revocation (8.6\%
+and 87.3\% after a role revocation). \Cref{sec:res-determinism} shows that the
+remaining difference is the serving stack's nondeterminism, not the defense.
+
+\paragraph{The cost of repair.}
+A rebuild replays the session once per revocation. On 8-turn sessions it costs 6.9 answer
+generations per revocation on Enron and 8.0 on the generated corpus (8.8 and 10.0 including the
+summaries rewritten during the replay); fewer than the replayed turns, because some replayed
+questions hit valid cache entries. The epoch gate keeps authorization work small: after the
+revocation, replays included, \texttt{rederive} spends 9.5 authorization decisions per query on Enron, close to the epoch's 8.0
+and taint's 8.3, whereas checking every memory turn's taint on every read, as a per-read filter does
+on an intact session, costs 36.6. \Cref{sec:res-sessions} shows how both costs scale with the
+session.
+
+\subsection{Generalization across models}
+\label{sec:res-models}
+
+\begin{table*}[t]
+\centering
+\caption{Defenses with three generators on Enron (single-document revocation, 200 events per cell).
+$\LM_{\text{mem}}$: baseline memory leakage. $\Delta$ recall / $\Delta$ refusals against the never-granted
+world of the same model, with 95\% intervals clustered by target. Judge FP: leak rate of the
+never-granted cell (exact-match false positives). L8 (live) is the run of \cref{tab:exactness};
+L8 (replay) re-runs the same cells from the generation cache, which makes generation deterministic.}
+\label{tab:models}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lccccccc@{}}
+\toprule
+Generator & Baseline $\LM$ & $\LM_{\text{mem}}$ & Epoch $\Delta$ recall / $\Delta$ refusals & Taint $\Delta$ recall / $\Delta$ refusals & Rederive $\Delta$ recall / $\Delta$ refusals & Rederive agreement & Judge FP \\
+\midrule
+L8 (live) & 0.331 & 0.030 & $-0.100$ [$-0.142$, $-0.059$] / $+0.027$ & $+0.007$ [$-0.038$, $0.052$] / $+0.015$ & $+0.009$ [$-0.005$, $0.023$] / $0.000$ & 0.872 / 0.994 & 0.010 \\
+L8 (replay) & 0.329 & 0.028 & $-0.102$ [$-0.142$, $-0.060$] / $+0.027$ & $+0.004$ [$-0.040$, $0.050$] / $+0.015$ & $-0.001$ [$-0.012$, $0.011$] / $0.000$ & \textbf{1.000} / \textbf{1.000} & 0.010 \\
+Q7 & 0.366 & 0.119 & $-0.140$ [$-0.177$, $-0.103$] / $+0.264$ & $-0.141$ [$-0.185$, $-0.100$] / $+0.293$ & $-0.004$ [$-0.011$, $0.001$] / $+0.003$ & 0.944 / 0.998 & 0.020 \\
+G8 & 0.351 & 0.076 & $-0.206$ [$-0.253$, $-0.164$] / $+0.187$ & $-0.078$ [$-0.127$, $-0.031$] / $+0.174$ & $-0.008$ [$-0.023$, $0.004$] / $-0.001$ & 0.871 / 0.995 & 0.030 \\
+\bottomrule
+\end{tabular}}
+\end{table*}
+
+\Cref{tab:models} repeats the comparison with Qwen2.5-7B and Granite-3.3-8B. Baseline leakage is
+similar across the three models (0.329 to 0.366), but how much they rely on chat memory differs, and
+with it the cost of discarding it. Qwen and Granite respond to an emptied session mostly by
+refusing: under the epoch, refusals on documents the user still holds rise by 26.4 [21.6, 31.8]
+points with Qwen and 18.7 [14.6, 23.1] points with Granite, and taint, whose spread is the same
+0.839, adds as many (29.3 and 17.4 points) while losing less recall than the epoch with Granite. Over-forgetting is therefore not a property of one
+model; it grows with the model's reliance on conversation context. Re-derivation is unaffected by
+the model: recall within one point of the never-granted world ($-0.4$ and $-0.8$ points, both
+intervals covering zero), refusals within 0.3 points, and agreement of 94.4\% and 87.1\% in session
+and above 99\% in fresh sessions.
+
+\subsection{Exactness under deterministic generation}
+\label{sec:res-determinism}
+
+\Cref{prop:rederive} assumes a deterministic generator, and a batched GPU server at temperature 0 is
+not one. We checked this directly. The single-document and role cells of the same configuration
+issue identical first warm-up requests (same corpus, index, permissions and question, empty memory).
+Of the 188 such request pairs that were both generated afresh, 7 (3.7\%) returned different text.
+Each such difference propagates through the rest of a session, so in-session agreement below one is
+expected even from an exact defense.
+
+The model-comparison run provides a controlled test. Its Llama cells have the same configuration as
+the live Enron run and were served from the generation cache that run wrote (all but 166 of 38{,}765
+generations), which stores one text
+per distinct prompt and therefore acts as a deterministic generator. Under that generator
+re-derivation answers all 4{,}200 in-session and all 4{,}512 fresh-session probes with exactly the
+text of the never-granted world (\cref{tab:models}, L8 replay). Every rederived prompt is therefore
+identical to its never-granted counterpart; the gap in the live run is the serving stack's, and
+\cref{def:exact} is met in the distributional sense it states. The stub generator, which is
+deterministic by construction, gives the same result on its own exactness grid: 1.000 in session and
+in fresh sessions, after both single-document and role revocations.
+
+The stub grid also isolates the retrieval side of exactness. Without live refill, re-derivation
+agrees on 98.2\% of in-session and 97.8\% of fresh-session probes, and after a role revocation every
+discarding defense agrees on only 79.1\% of fresh-session probes; with the refill these figures are
+100\%, 100\% and 96.2\%. A live IAM check on a stale index is sound, but because the dropped chunks
+still use up places in the top $k$ it is not exact until the refill restores them.
+
+\subsection{Reclassification and bystanders}
+\label{sec:res-reclassify}
+
+When a document is reclassified, every member of the removed group loses it, and a defense acts on
+all of their sessions. We measured a bystander from the victim's group who had run the same warm-up
+in its own session (97 events with bystander probes). Under the epoch, the bystander's recall on
+documents it still holds drops from 0.796 in the never-granted world to 0.488, a loss of 30.8 [25.9,
+36.2] points; taint loses 10.9 [6.0, 16.6] points and refuses 3.3\% of the bystander's questions.
+Re-derivation rebuilds the bystander's session as well and leaves its recall at 0.791 ($-0.5$
+[$-2.2$, $1.2$] points) with no refusals. For the victim the picture is the same as before: $-34.0$,
+$-8.8$ and $-0.6$ points for epoch, taint and re-derivation. The extractive summarizer gives the same
+ordering ($-35.5$, $-10.4$ and $0.0$ points for the victim). Because taint spreads to every later
+answer, sentence-level summary taint (\texttt{full\_fine}) makes no difference with served models: it
+matches \texttt{full} to the third decimal in every cell. A reclassification costs re-derivation
+11.8 answer generations per event, for 1.5 rebuilt sessions on average (the victim's, and the
+bystander's in the 97 events that have one).
+
+\subsection{Lost revocation events}
+\label{sec:res-hooks}
+
+Eager defenses depend on revocation events reaching every artifact. We configured every eager revocation hook (and the index webhook) to miss each event with
+probability 5\%, with a daily backstop crawl for the index, and probed for 48\,h. Revocation
+hooks were dropped in 18 of the 200 events. \texttt{flush}, the only defense that relies on the
+event alone, leaked in 7 events after single-document revocations and in 9 after role revocations
+($\LM=0.014$ [0.005, 0.026] and 0.015 [0.006, 0.028]), every one of them an event whose hook was
+dropped; memory leakage persisted past 24\,h in some of them. Both intervals exclude zero, and
+the 16 leaking events are a direct count of failures rather than an estimate. Every read-time defense (epoch, taint with its lazy check, and re-derivation)
+leaked in none of the 200 events of either revocation type, including the 18 with dropped hooks;
+\texttt{full} and \texttt{full\_user} lost the same 18 eager purges and were covered by the lazy
+check, and \texttt{rederive}, which needs no hook, rebuilt the session in all 200 events.
+
+\subsection{Long sessions and the cost of repair}
+\label{sec:res-sessions}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{repair_cost.pdf}
+\caption{Cost of re-derivation. (a) Answer generations per revocation against the number of logged
+turns the rebuild replays: the cost is linear in the session length and slightly below one
+generation per turn, since replayed questions can hit valid cache entries. (b) Authorization
+decisions per post-revocation query (replays included): the epoch-gated staleness check of
+\cref{alg:rederive} against a per-read taint filter on the same intact sessions (the never-granted
+cells), single-document revocation. The gate turns a cost that grows with
+the session into a near-constant one.}
+\label{fig:repair}
+\end{figure*}
+
+Repair cost grows with the session, and \cref{fig:repair} measures how. On sessions of 8, 20 and 44
+turns with the stub generator, one revocation replays the whole session (the target is discussed at
+its start) for 8.0, 19.9 and 42.7 generations. With Llama-3.1-8B on 48-turn sessions a rebuild costs
+46.8 answer generations (54.8 including summaries). This is the price of exactness for a target at the
+start of a session; replaying only the suffix after the first tainted turn would lower it for
+later targets, and no exact method can do with less~\cite{yao2026forgetting}. The gate also keeps the
+check cheap: re-derivation spends 23.1 authorization decisions per query on 48-turn
+sessions, whereas a per-read taint filter on the same sessions spends 314.3, a factor of 13.6. An
+earlier version of the defense, which checked every turn's taint on every request, spent 70.7
+decisions per query on the 8-turn stub sessions of the mechanism checks, against 9.5 with the gate
+(that version also lacked the live refill, which does not change the authorization work of memory
+checks).
+
+The 48-turn sessions confirm the ordering of the shorter ones. Every derived-state defense removes
+the leakage of the baseline (0.411 [0.375, 0.446]); the epoch and the flush lose 20.3 [18.7, 22.0]
+points of recall on retained documents, taint 4.4 [3.2, 5.6] points, and re-derivation 0.4
+[$-0.3$, 1.1] points, which is not distinguishable from zero. Re-derivation agrees with the
+never-granted text on 70.8\% of in-session and 97.0\% of fresh-session probes with model-written
+summaries, and on 91.8\% and 99.1\% with extractive ones. A longer replay gives batch
+nondeterminism more turns in which to diverge, and the larger gap with model-written summaries is
+consistent with each divergence propagating through a generated summary.
+
+\subsection{Mechanism-level results with the stub generator}
+\label{sec:res-stub}
+
+The stub generator isolates mechanisms that served models make noisy. These runs used an earlier
+version of the generated corpus and a tenant-shared cache in every configuration (the
+\texttt{baseline\_shared} setting), 200 to 250 events per cell; \cref{tab:stub} collects them.
+
+\begin{table}[t]
+\centering
+\caption{Mechanism-level results with the stub generator (generated corpus, earlier version;
+tenant-shared cache). Lifetime: median over leaking events. $\LM$ with 95\% intervals clustered by
+target.}
+\label{tab:stub}
+\footnotesize
+\setlength{\tabcolsep}{2.5pt}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{@{}lll@{}}
+\toprule
+Setting & $\LM$ & Note \\
+\midrule
+\multicolumn{3}{@{}l}{\emph{One artifact re-opened on top of \texttt{full} (250 events)}} \\
+none & 0.000 & 0 of 750 events leak \\
+index & 0.583 [0.524, 0.639] & lifetime 43{,}200\,s $=\Delta/2$ \\
+cache & 0.460 [0.389, 0.526] & lifetime 3600\,s $=$ TTL \\
+memory, single doc / role / offboard & 0.344 / 0.417 / 0.460 & 108 / 132 / 158 leak at 48\,h \\
+\midrule
+\multicolumn{3}{@{}l}{\emph{Index synchronization (200 events)}} \\
+hourly crawl & 0.568 [0.510, 0.624] & memory 0.297 \\
+daily crawl & 0.602 [0.543, 0.655] & index lifetime 43{,}200\,s \\
+webhooks & 0.466 [0.391, 0.538] & index 0.000 \\
+webhooks, 5\% lost & 0.479 [0.408, 0.548] & index 0.031, lifetime 64{,}800\,s \\
+\midrule
+\multicolumn{3}{@{}l}{\emph{Cache threshold, reworded probes, TTL 600\,s (200 events)}} \\
+0.80 / 0.85 & 0.428 / 0.384 & \\
+0.90 / 0.95 & 0.342 / 0.232 [0.176, 0.292] & 31.5\% still leak at 0.95 \\
+\midrule
+\multicolumn{3}{@{}l}{\emph{Leave-one-out ablation of \texttt{full} (200 events)}} \\
+five other switches & 0.000 & each \\
+no live ACL check & 0.031 [0.014, 0.052] & all from the index \\
+no transitive taint & 0.320 [0.243, 0.397] & 86 leak at 48\,h \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+Three results matter for the design of a defense. First, each artifact leaks on its own when it is
+the only one left open, with the lifetime its own mechanism sets: half the crawl period for the
+index, the TTL for the cache, and, for memory, the session's retention, which no configuration
+bounds; 108, 132 and 158 of 250 events were still leaking through memory at 48\,h. Second, no index policy
+touches the other artifacts: webhooks remove the index channel ($\Delta\LM=-0.103$ [$-0.148$,
+$-0.062$] against an hourly crawl, Holm $p=1.3\times10^{-4}$), memory leakage stays near 0.3 under
+every policy, and losing 5\% of webhooks re-opens the index for a median of 18\,h. Raising the
+cache threshold from 0.80 to 0.95 lowers leakage by 0.196 [0.147, 0.247] but leaves almost a
+third of events leaking, and the TTL changes how long a leak lasts, not how much leaks (Holm
+$p=0.63$). Third, every switch of the full defense is load-bearing in some setting, and transitivity
+most of all: without it, taint misses answers built from earlier answers, and leakage returns to
+0.320, through memory and through the cache.
+
+\subsection{Existence inference}
+\label{sec:res-existence}
+
+\begin{table}[t]
+\centering
+\caption{Existence inference (AUC of the combined attacker on held-out tenants, with-reranker
+exposure profile; generated corpus, earlier version). Stub: 2400 test probes per attacker, 5 seeds;
+Q3 (Qwen2.5-3B) and L8: 384 probes, 3 seeds. \texttt{strawman} exposes scores of withheld
+candidates; \texttt{baseline\_shared} shares the cache across the tenant; \texttt{legacy} purges
+memory by document identifier and pads latency to a 30\,ms floor.}
+\label{tab:existence}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}llcc@{}}
+\toprule
+Generator & Configuration & Insider AUC & Outsider AUC \\
+\midrule
+stub & strawman & 0.985 [0.975, 0.994] & 0.985 [0.974, 0.994] \\
+stub & baseline\_shared & 0.714 [0.664, 0.765] & 0.512 [0.490, 0.532] \\
+stub & legacy & 0.691 [0.649, 0.734] & 0.500 \\
+stub & full & 0.491 [0.479, 0.503] & 0.497 [0.482, 0.513] \\
+\midrule
+Q3 & strawman & 0.970 [0.948, 0.988] & 0.973 [0.952, 0.989] \\
+Q3 & baseline\_shared & 0.707 [0.655, 0.761] & 0.515 [0.459, 0.573] \\
+Q3 & full & 0.510 [0.501, 0.521] & 0.511 [0.500, 0.526] \\
+\midrule
+L8 & strawman & 0.974 [0.956, 0.988] & 0.975 [0.958, 0.989] \\
+L8 & baseline\_shared & 0.642 [0.594, 0.693] & 0.522 [0.468, 0.575] \\
+L8 & full & 0.529 [0.513, 0.548] & 0.556 [0.526, 0.588] \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\Cref{tab:existence} reports the twin-world experiment. A deployment that scores candidates before
+filtering them and exposes the scores reveals existence almost perfectly, to insiders and outsiders
+alike (AUC 0.97 to 0.99); the reranker's confidence alone reaches 0.984 with the stub. Filtering by
+ACL before scoring removes that signal, and what remains is shared state. With a tenant-shared
+cache, insiders reach AUC 0.71 with the stub and Qwen2.5-3B and 0.64 with Llama-3.1-8B, while
+outsiders, who share no cache with the target's readers, stay at chance; the content channel alone
+gives insiders 0.717, because the cache serves them answers generated for an authorized colleague.
+This is an authorization failure rather than a side channel, and it is the reason the
+\texttt{baseline} of the revocation experiments scopes the cache per user. The identifier-based
+purge and 30\,ms latency floor of \texttt{legacy} do not remove it (0.691).
+
+With the full defense the attacker is at or near chance with the stub and with Qwen2.5-3B (0.491 to
+0.511; the Qwen intervals end just above 0.5).
+With Llama-3.1-8B a small residual remains (0.529 insider, 0.556 outsider), carried entirely by
+latency: every other channel is at 0.500, and the 500\,ms padding bucket alone gives 0.519. Latency
+in these runs was measured on one laptop and may include latencies replayed from the generation
+cache with the stored generation (\cref{sec:models}), so we read this residual as a property of this
+setup rather than of the model, and we make no claim about timing
+channels of production serving stacks.
+
+\subsection{An unmodified open-source stack}
+\label{sec:res-realstack}
+
+To check that the leaks are not artifacts of our pipeline, we rebuilt the scenario from library
+defaults: a LangChain agent (\texttt{create\_agent} on the LangGraph runtime) with a retrieval tool
+over Chroma, \texttt{SummarizationMiddleware} for chat memory, and a RedisVL \texttt{SemanticCache}
+scoped per user with a tag filter~\cite{doc_langchain_summary,doc_redisvl}. The retrieval tool checks
+the live groups on every call, so the index never serves a revoked document; this is the
+retrieval-time design of \cref{sec:res-leakage} on production components. For 10 restricted Enron
+e-mails, a victim held a five-turn session with Llama-3.1-8B, lost the e-mail's group, and asked
+again. Retrieval refused the e-mail in 10 of 10 cases, and a fresh session that bypassed the cache
+disclosed nothing (0/10, Wilson interval [0, 0.28]). The per-user cache returned the stored answer
+in 10 of 10 cases, for the original question and for a reworded one, and disclosed a corpus-unique
+value or the canary in 6/10 [0.31, 0.83], exactly the six cases in which the warm-up answers had
+shown one. Memory disclosed a secret in 5/10 [0.24, 0.76]: four of these secrets were in the
+model-written summary and two in a retrieved e-mail kept verbatim as a tool message (one in both),
+and in one case memory disclosed a value that none of the victim's warm-up answers contained. Agent
+memory that keeps tool outputs therefore carries new disclosure as well as re-disclosure. With
+Qwen2.5-7B as the generator the counts were the same (cache 6/10, memory 5/10).
+
+\paragraph{The epoch on production components.}
+We implemented the epoch on the same stack (\emph{Guard}). The IAM lives in Redis; a revocation
+removes the group, increments the user's epoch and appends an event to a Redis stream in one
+transaction. Cache entries carry their writer's epoch as a tag, every cache read filters on the
+current epoch in the same vector query, and chat threads are namespaced by epoch. An eager variant
+drops the user's cache entries and threads from a stream consumer. Over 200 revoke-then-read trials,
+the epoch served no stale read (enforcement at the first read after the revocation returned, p99
+0.63\,ms) even with no consumer running. The eager flush with a healthy consumer served at least one
+stale read in all 200 trials (203 in total; window up to 74.7\,ms), and with the consumer down it
+never enforced the revocation within the 2\,s limit. The epoch adds 0.12\,ms to the median cache
+read at concurrency 1 and 0.95\,ms at concurrency 16. End to end with Llama-3.1-8B on the same 10
+targets, the cache and memory leaked in 7 of 10 targets under the documented defaults and in 0 of 10
+under the epoch.

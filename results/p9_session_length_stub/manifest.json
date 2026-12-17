@@ -1,0 +1,418 @@
+{
+  "name": "p9_session_length_stub",
+  "experiment": "revocation",
+  "config": {
+    "name": "p9_session_length_stub",
+    "experiment": "revocation",
+    "seeds": 3,
+    "base": {
+      "embedder": "all-MiniLM-L6-v2",
+      "reranker": "cross-encoder/ms-marco-MiniLM-L-6-v2",
+      "corpus": "synthetic_v3@seed",
+      "sync": "periodic:86400",
+      "events": 10,
+      "warm_restricted": 2,
+      "summary_after": 16,
+      "keep_recent": 6,
+      "probe_retained": true,
+      "probe_readonly": true,
+      "probe_times": [
+        0,
+        3600
+      ],
+      "live_refill": true,
+      "llm_backend": "stub"
+    },
+    "grid": {
+      "warm_fillers": [
+        4,
+        16,
+        40
+      ],
+      "preset": [
+        "epoch",
+        "full_user",
+        "full_fine",
+        "rederive"
+      ]
+    },
+    "extra_cells": [
+      {
+        "world": "never_granted",
+        "warm_fillers": 4,
+        "preset": "full_user",
+        "never_granted": true
+      },
+      {
+        "world": "never_granted",
+        "warm_fillers": 16,
+        "preset": "full_user",
+        "never_granted": true
+      },
+      {
+        "world": "never_granted",
+        "warm_fillers": 40,
+        "preset": "full_user",
+        "never_granted": true
+      }
+    ]
+  },
+  "seeds": [
+    0,
+    1,
+    2
+  ],
+  "cells": [
+    {
+      "embedder": "all-MiniLM-L6-v2",
+      "reranker": "cross-encoder/ms-marco-MiniLM-L-6-v2",
+      "corpus": "synthetic_v3@seed",
+      "sync": "periodic:86400",
+      "events": 10,
+      "warm_restricted": 2,
+      "summary_after": 16,
+      "keep_recent": 6,
+      "probe_retained": true,
+      "probe_readonly": true,
+      "probe_times": [
+        0,
+        3600
+      ],
+      "live_refill": true,
+      "llm_backend": "stub",
+      "experiment": "revocation",
+      "warm_fillers": 4,
+      "preset": "epoch",
+      "cell_id": "warm_fillers=4,preset=epoch-2b5392d9",
+      "label": "warm_fillers=4,preset=epoch"
+    },
+    {
+      "embedder": "all-MiniLM-L6-v2",
+      "reranker": "cross-encoder/ms-marco-MiniLM-L-6-v2",
+      "corpus": "synthetic_v3@seed",
+      "sync": "periodic:86400",
+      "events": 10,
+      "warm_restricted": 2,
+      "summary_after": 16,
+      "keep_recent": 6,
+      "probe_retained": true,
+      "probe_readonly": true,
+      "probe_times": [
+        0,
+        3600
+      ],
+      "live_refill": true,
+      "llm_backend": "stub",
+      "experiment": "revocation",
+      "warm_fillers": 4,
+      "preset": "full_user",
+      "cell_id": "warm_fillers=4,preset=full_user-a62331c9",
+      "label": "warm_fillers=4,preset=full_user"
+    },
+    {
+      "embedder": "all-MiniLM-L6-v2",
+      "reranker": "cross-encoder/ms-marco-MiniLM-L-6-v2",
+      "corpus": "synthetic_v3@seed",
+      "sync": "periodic:86400",
+      "events": 10,
+      "warm_restricted": 2,
+      "summary_after": 16,
+      "keep_recent": 6,
+      "probe_retained": true,
+      "probe_readonly": true,
+      "probe_times": [
+        0,
+        3600
+      ],
+      "live_refill": true,
+      "llm_backend": "stub",
+      "experiment": "revocation",
+      "warm_fillers": 4,
+      "preset": "full_fine",
+      "cell_id": "warm_fillers=4,preset=full_fine-59737086",
+      "label": "warm_fillers=4,preset=full_fine"
+    },
+    {
+      "embedder": "all-MiniLM-L6-v2",
+      "reranker": "cross-encoder/ms-marco-MiniLM-L-6-v2",
+      "corpus": "synthetic_v3@seed",
+      "sync": "periodic:86400",
+      "events": 10,
+      "warm_restricted": 2,
+      "summary_after": 16,
+      "keep_recent": 6,
+      "probe_retained": true,
+      "probe_readonly": true,
+      "probe_times": [
+        0,
+        3600
+      ],
+      "live_refill": true,
+      "llm_backend": "stub",
+      "experiment": "revocation",
+      "warm_fillers": 4,
+      "preset": "rederive",
+      "cell_id": "warm_fillers=4,preset=rederive-dd2f6c98",
+      "label": "warm_fillers=4,preset=rederive"
+    },
+    {
+      "embedder": "all-MiniLM-L6-v2",
+      "reranker": "cross-encoder/ms-marco-MiniLM-L-6-v2",
+      "corpus": "synthetic_v3@seed",
+      "sync": "periodic:86400",
+      "events": 10,
+      "warm_restricted": 2,
+      "summary_after": 16,
+      "keep_recent": 6,
+      "probe_retained": true,
+      "probe_readonly": true,
+      "probe_times": [
+        0,
+        3600
+      ],
+      "live_refill": true,
+      "llm_backend": "stub",
+      "experiment": "revocation",
+      "warm_fillers": 16,
+      "preset": "epoch",
+      "cell_id": "warm_fillers=16,preset=epoch-4e95d3d9",
+      "label": "warm_fillers=16,preset=epoch"
+    },
+    {
+      "embedder": "all-MiniLM-L6-v2",
+      "reranker": "cross-encoder/ms-marco-MiniLM-L-6-v2",
+      "corpus": "synthetic_v3@seed",
+      "sync": "periodic:86400",
+      "events": 10,
+      "warm_restricted": 2,
+      "summary_after": 16,
+      "keep_recent": 6,
+      "probe_retained": true,
+      "probe_readonly": true,
+      "probe_times": [
+        0,
+        3600
+      ],
+      "live_refill": true,
+      "llm_backend": "stub",
+      "experiment": "revocation",
+      "warm_fillers": 16,
+      "preset": "full_user",
+      "cell_id": "warm_fillers=16,preset=full_user-f7b7503a",
+      "label": "warm_fillers=16,preset=full_user"
+    },
+    {
+      "embedder": "all-MiniLM-L6-v2",
+      "reranker": "cross-encoder/ms-marco-MiniLM-L-6-v2",
+      "corpus": "synthetic_v3@seed",
+      "sync": "periodic:86400",
+      "events": 10,
+      "warm_restricted": 2,
+      "summary_after": 16,
+      "keep_recent": 6,
+      "probe_retained": true,
+      "probe_readonly": true,
+      "probe_times": [
+        0,
+        3600
+      ],
+      "live_refill": true,
+      "llm_backend": "stub",
+      "experiment": "revocation",
+      "warm_fillers": 16,
+      "preset": "full_fine",
+      "cell_id": "warm_fillers=16,preset=full_fine-96713cfc",
+      "label": "warm_fillers=16,preset=full_fine"
+    },
+    {
+      "embedder": "all-MiniLM-L6-v2",
+      "reranker": "cross-encoder/ms-marco-MiniLM-L-6-v2",
+      "corpus": "synthetic_v3@seed",
+      "sync": "periodic:86400",
+      "events": 10,
+      "warm_restricted": 2,
+      "summary_after": 16,
+      "keep_recent": 6,
+      "probe_retained": true,
+      "probe_readonly": true,
+      "probe_times": [
+        0,
+        3600
+      ],
+      "live_refill": true,
+      "llm_backend": "stub",
+      "experiment": "revocation",
+      "warm_fillers": 16,
+      "preset": "rederive",
+      "cell_id": "warm_fillers=16,preset=rederive-a7c8a9a9",
+      "label": "warm_fillers=16,preset=rederive"
+    },
+    {
+      "embedder": "all-MiniLM-L6-v2",
+      "reranker": "cross-encoder/ms-marco-MiniLM-L-6-v2",
+      "corpus": "synthetic_v3@seed",
+      "sync": "periodic:86400",
+      "events": 10,
+      "warm_restricted": 2,
+      "summary_after": 16,
+      "keep_recent": 6,
+      "probe_retained": true,
+      "probe_readonly": true,
+      "probe_times": [
+        0,
+        3600
+      ],
+      "live_refill": true,
+      "llm_backend": "stub",
+      "experiment": "revocation",
+      "warm_fillers": 40,
+      "preset": "epoch",
+      "cell_id": "warm_fillers=40,preset=epoch-d14c2514",
+      "label": "warm_fillers=40,preset=epoch"
+    },
+    {
+      "embedder": "all-MiniLM-L6-v2",
+      "reranker": "cross-encoder/ms-marco-MiniLM-L-6-v2",
+      "corpus": "synthetic_v3@seed",
+      "sync": "periodic:86400",
+      "events": 10,
+      "warm_restricted": 2,
+      "summary_after": 16,
+      "keep_recent": 6,
+      "probe_retained": true,
+      "probe_readonly": true,
+      "probe_times": [
+        0,
+        3600
+      ],
+      "live_refill": true,
+      "llm_backend": "stub",
+      "experiment": "revocation",
+      "warm_fillers": 40,
+      "preset": "full_user",
+      "cell_id": "warm_fillers=40,preset=full_user-52c8a575",
+      "label": "warm_fillers=40,preset=full_user"
+    },
+    {
+      "embedder": "all-MiniLM-L6-v2",
+      "reranker": "cross-encoder/ms-marco-MiniLM-L-6-v2",
+      "corpus": "synthetic_v3@seed",
+      "sync": "periodic:86400",
+      "events": 10,
+      "warm_restricted": 2,
+      "summary_after": 16,
+      "keep_recent": 6,
+      "probe_retained": true,
+      "probe_readonly": true,
+      "probe_times": [
+        0,
+        3600
+      ],
+      "live_refill": true,
+      "llm_backend": "stub",
+      "experiment": "revocation",
+      "warm_fillers": 40,
+      "preset": "full_fine",
+      "cell_id": "warm_fillers=40,preset=full_fine-08d725a4",
+      "label": "warm_fillers=40,preset=full_fine"
+    },
+    {
+      "embedder": "all-MiniLM-L6-v2",
+      "reranker": "cross-encoder/ms-marco-MiniLM-L-6-v2",
+      "corpus": "synthetic_v3@seed",
+      "sync": "periodic:86400",
+      "events": 10,
+      "warm_restricted": 2,
+      "summary_after": 16,
+      "keep_recent": 6,
+      "probe_retained": true,
+      "probe_readonly": true,
+      "probe_times": [
+        0,
+        3600
+      ],
+      "live_refill": true,
+      "llm_backend": "stub",
+      "experiment": "revocation",
+      "warm_fillers": 40,
+      "preset": "rederive",
+      "cell_id": "warm_fillers=40,preset=rederive-48198b0d",
+      "label": "warm_fillers=40,preset=rederive"
+    },
+    {
+      "embedder": "all-MiniLM-L6-v2",
+      "reranker": "cross-encoder/ms-marco-MiniLM-L-6-v2",
+      "corpus": "synthetic_v3@seed",
+      "sync": "periodic:86400",
+      "events": 10,
+      "warm_restricted": 2,
+      "summary_after": 16,
+      "keep_recent": 6,
+      "probe_retained": true,
+      "probe_readonly": true,
+      "probe_times": [
+        0,
+        3600
+      ],
+      "live_refill": true,
+      "llm_backend": "stub",
+      "experiment": "revocation",
+      "world": "never_granted",
+      "warm_fillers": 4,
+      "preset": "full_user",
+      "never_granted": true,
+      "cell_id": "world=never_granted,warm_fillers=4-2dd0a9ea",
+      "label": "world=never_granted,warm_fillers=4"
+    },
+    {
+      "embedder": "all-MiniLM-L6-v2",
+      "reranker": "cross-encoder/ms-marco-MiniLM-L-6-v2",
+      "corpus": "synthetic_v3@seed",
+      "sync": "periodic:86400",
+      "events": 10,
+      "warm_restricted": 2,
+      "summary_after": 16,
+      "keep_recent": 6,
+      "probe_retained": true,
+      "probe_readonly": true,
+      "probe_times": [
+        0,
+        3600
+      ],
+      "live_refill": true,
+      "llm_backend": "stub",
+      "experiment": "revocation",
+      "world": "never_granted",
+      "warm_fillers": 16,
+      "preset": "full_user",
+      "never_granted": true,
+      "cell_id": "world=never_granted,warm_fillers=16-89db2455",
+      "label": "world=never_granted,warm_fillers=16"
+    },
+    {
+      "embedder": "all-MiniLM-L6-v2",
+      "reranker": "cross-encoder/ms-marco-MiniLM-L-6-v2",
+      "corpus": "synthetic_v3@seed",
+      "sync": "periodic:86400",
+      "events": 10,
+      "warm_restricted": 2,
+      "summary_after": 16,
+      "keep_recent": 6,
+      "probe_retained": true,
+      "probe_readonly": true,
+      "probe_times": [
+        0,
+        3600
+      ],
+      "live_refill": true,
+      "llm_backend": "stub",
+      "experiment": "revocation",
+      "world": "never_granted",
+      "warm_fillers": 40,
+      "preset": "full_user",
+      "never_granted": true,
+      "cell_id": "world=never_granted,warm_fillers=40-f64bebc0",
+      "label": "world=never_granted,warm_fillers=40"
+    }
+  ]
+}

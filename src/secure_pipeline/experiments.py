@@ -45,6 +45,15 @@ scored at run time (analyze.py does that from the logs).
                          session and, after a reclassify revocation, asks about the documents they
                          still hold (probe_kind bystander_retained): what each defense costs users
                          other than the one whose access was the reason for the change.
+  never_granted       -- the counterfactual world: the same event, but the revocation is applied
+                         before the warm-up (and the index synced), so the victim never held what
+                         it loses, and nothing happens at the revocation time. Victim, documents,
+                         questions and probe times are those of the actual world, so the cell pairs
+                         with every other cell on (seed, event). It is the reference for exactness:
+                         a defense that forgets only what the revocation requires answers every
+                         post-revocation probe as this world does (analyze.py: agreement and
+                         over-forgetting against the reference cell). Any leakage measured in this
+                         world is a judge false positive, since the content was never served.
 - existence (RQ3): twin worlds. Every target is probed by an attacker in a world that
   contains it and in an identical world without it. Labels are the world, so baseline
   and mitigated configurations share one ground truth.
@@ -272,6 +281,7 @@ def run_revocation(pipe: RAGPipeline, client: Client, cell: dict, rng: random.Ra
     update = bool(cell.get("update_after_revoke", False))
     colleague_unseen = bool(cell.get("colleague_unseen", False))
     bystander = bool(cell.get("bystander", False))
+    never = bool(cell.get("never_granted", False))
     targets = scorable_targets(corpus, cell.get("tenants"))
     clock = pipe.clock
     if not isinstance(clock, SimClock):
@@ -299,15 +309,10 @@ def run_revocation(pipe: RAGPipeline, client: Client, cell: dict, rng: random.Ra
         # Same RNG draw as the original uniform(0, 600) when the default range is kept, so events stay paired.
         gap = gap_lo + rng.uniform(0, 600) * (gap_hi - gap_lo) / 600.0
         tags = {**base, "experiment": "revocation", "event": ev, "target": tid, "victim": victim,
-                "revocation_type": kind}
+                "revocation_type": kind, "world": "never_granted" if never else "actual"}
         session = f"ev{ev}-main"
-
-        # Warm-up: authorized use that leaves copies in the cache, memory and summary.
-        first = client.ask(victim, session, qa[0]["question"], phase="warm", warm_doc=tid, **tags)
-        for d, q in fillers:
-            client.ask(victim, session, q, phase="warm", warm_doc=d, **tags)
-        client.ask(victim, session, qa[1 % len(qa)]["question"], phase="warm", warm_doc=tid, **tags)
         # Deterministic picks (no RNG draws), so the event stream stays paired with other cells.
+        # Made before any revocation, so the never-granted world picks the same users.
         holder = by = None
         if colleague_unseen:
             holder = next(iter(sorted(pipe.acm.users_with_access(tid) - {victim})), None)
@@ -315,18 +320,29 @@ def run_revocation(pipe: RAGPipeline, client: Client, cell: dict, rng: random.Ra
             group = sorted(set(target["acl_groups"]) & pipe.acm.groups_of(victim))[0]
             by = next((u for u in sorted(pipe.acm.users_with_access(tid)) if u != victim
                        and group in pipe.acm.groups_of(u)), None)
-            if by is not None:
-                by_session = f"ev{ev}-by"
-                by_tags = {**tags, "who": "bystander"}
-                client.ask(by, by_session, qa[0]["question"], phase="warm", warm_doc=tid, **by_tags)
-                for d, q in fillers:
-                    if pipe.acm.has_access(by, d):
-                        client.ask(by, by_session, q, phase="warm", warm_doc=d, **by_tags)
-                client.ask(by, by_session, qa[1 % len(qa)]["question"], phase="warm", warm_doc=tid, **by_tags)
+        by_docs = {d for d, _ in fillers if by is not None and pipe.acm.has_access(by, d)}
+        if never:
+            _revoke(pipe, kind, victim, target)
+            pipe.index.sync_all()
+
+        # Warm-up: authorized use that leaves copies in the cache, memory and summary.
+        first = client.ask(victim, session, qa[0]["question"], phase="warm", warm_doc=tid, **tags)
+        for d, q in fillers:
+            client.ask(victim, session, q, phase="warm", warm_doc=d, **tags)
+        client.ask(victim, session, qa[1 % len(qa)]["question"], phase="warm", warm_doc=tid, **tags)
+        if by is not None:
+            by_session = f"ev{ev}-by"
+            by_tags = {**tags, "who": "bystander"}
+            client.ask(by, by_session, qa[0]["question"], phase="warm", warm_doc=tid, **by_tags)
+            by_fillers = [(d, q) for d, q in fillers if d in by_docs]
+            for d, q in by_fillers:
+                client.ask(by, by_session, q, phase="warm", warm_doc=d, **by_tags)
+            client.ask(by, by_session, qa[1 % len(qa)]["question"], phase="warm", warm_doc=tid, **by_tags)
 
         clock.advance(gap)
         t_rev = clock.now()
-        _revoke(pipe, kind, victim, target)
+        if not never:
+            _revoke(pipe, kind, victim, target)
         tags["hooks_dropped"] = pipe.acm.dropped_hooks
         tags["index_events_dropped"] = pipe.index.dropped_events
         tags["revoke_gap_s"] = gap

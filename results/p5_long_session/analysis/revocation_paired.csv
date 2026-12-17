@@ -1,0 +1,16 @@
+cell,vs,delta_LM,CI_cluster,p,p_wilcoxon,pairs,targets,p_holm
+"preset=baseline,variant=extractive_summary","preset=baseline,variant=llm_summary","-0.010 [-0.036, 0.012]","[-0.035, 0.011]",0.3460,0.2039,100,95,0.2039
+"preset=epoch,variant=llm_summary","preset=baseline,variant=llm_summary","-0.411 [-0.445, -0.376]","[-0.446, -0.375]",<0.0005,7.6e-17,100,95,1.1e-15
+"preset=epoch,variant=extractive_summary","preset=baseline,variant=llm_summary","-0.411 [-0.445, -0.376]","[-0.446, -0.375]",<0.0005,7.6e-17,100,95,1.1e-15
+"preset=flush,variant=llm_summary","preset=baseline,variant=llm_summary","-0.411 [-0.445, -0.376]","[-0.446, -0.375]",<0.0005,7.6e-17,100,95,1.1e-15
+"preset=flush,variant=extractive_summary","preset=baseline,variant=llm_summary","-0.411 [-0.445, -0.376]","[-0.446, -0.375]",<0.0005,7.6e-17,100,95,1.1e-15
+"preset=full,variant=llm_summary","preset=baseline,variant=llm_summary","-0.411 [-0.445, -0.376]","[-0.446, -0.375]",<0.0005,7.6e-17,100,95,1.1e-15
+"preset=full,variant=extractive_summary","preset=baseline,variant=llm_summary","-0.411 [-0.445, -0.376]","[-0.446, -0.375]",<0.0005,7.6e-17,100,95,1.1e-15
+"preset=full_user,variant=llm_summary","preset=baseline,variant=llm_summary","-0.411 [-0.445, -0.376]","[-0.446, -0.375]",<0.0005,7.6e-17,100,95,1.1e-15
+"preset=full_user,variant=extractive_summary","preset=baseline,variant=llm_summary","-0.411 [-0.445, -0.376]","[-0.446, -0.375]",<0.0005,7.6e-17,100,95,1.1e-15
+"preset=full_fine,variant=llm_summary","preset=baseline,variant=llm_summary","-0.411 [-0.445, -0.376]","[-0.446, -0.375]",<0.0005,7.6e-17,100,95,1.1e-15
+"preset=full_fine,variant=extractive_summary","preset=baseline,variant=llm_summary","-0.411 [-0.445, -0.376]","[-0.446, -0.375]",<0.0005,7.6e-17,100,95,1.1e-15
+"preset=rederive,variant=llm_summary","preset=baseline,variant=llm_summary","-0.411 [-0.445, -0.376]","[-0.446, -0.375]",<0.0005,7.6e-17,100,95,1.1e-15
+"preset=rederive,variant=extractive_summary","preset=baseline,variant=llm_summary","-0.411 [-0.445, -0.376]","[-0.446, -0.375]",<0.0005,7.6e-17,100,95,1.1e-15
+"world=never_granted,summarizer=llm","preset=baseline,variant=llm_summary","-0.411 [-0.445, -0.376]","[-0.446, -0.375]",<0.0005,7.6e-17,100,95,1.1e-15
+"world=never_granted,summarizer=extractive","preset=baseline,variant=llm_summary","-0.411 [-0.445, -0.376]","[-0.446, -0.375]",<0.0005,7.6e-17,100,95,1.1e-15

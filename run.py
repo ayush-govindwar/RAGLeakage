@@ -21,12 +21,14 @@ Config format:
     variants:                         # optional: named override sets, crossed with the grid
       - {variant: default}
       - {variant: fast_refusal, fast_refusal: true}
+    extra_cells:                      # optional: single cells added to the grid (base + overrides),
+      - {world: never_granted, preset: full_user, never_granted: true}   # labelled by 'world'
 
 Cell keys can be: any Mitigations field, any PipelineConfig field, preset, open_surface,
 ablate, embedder, reranker, llm_backend, llm_model, llm_cache, stub_sentences, clock, exposure,
 corpus, and experiment parameters (events, revocation_type, probe_times, warm_fillers, tenants,
 targets_per_tenant, attackers, victim_warmup, queries, session_turns, revoke_gap_s,
-probe_readonly, probe_unseen, update_after_revoke, probe_paraphrase).
+probe_readonly, probe_unseen, update_after_revoke, probe_paraphrase, never_granted).
 
 corpus: synthetic_v3@seed gives every seed its own generated corpus (synthetic_v3_s<seed>),
 so seeds are independent replicates rather than re-draws of events from one corpus.
@@ -77,6 +79,11 @@ def expand(config: dict) -> list[dict]:
         cell["cell_id"] = f"{_slug(label)}-{digest}"
         cell["label"] = label
         cells.append(cell)
+    for extra in config.get("extra_cells") or []:
+        cell = {**base, **extra}
+        label = ",".join(f"{k}={v}" for k, v in extra.items() if k not in ("preset", "never_granted"))
+        digest = hashlib.sha1(json.dumps(cell, sort_keys=True, default=str).encode()).hexdigest()[:8]
+        cells.append({**cell, "cell_id": f"{_slug(label)}-{digest}", "label": label})
     return cells
 
 
@@ -158,7 +165,8 @@ def _run_parallel(todo: list[tuple], workers: int) -> None:
     queue = ctx.Queue()
     for i in range(workers):
         queue.put(urls[i % len(urls)] if urls else "")
-    threads = max(1, (os.cpu_count() or 1) // workers)
+    # CPU_COUNT overrides os.cpu_count(), which reports the host's cores inside a CPU-quota container.
+    threads = max(1, int(os.getenv("CPU_COUNT", os.cpu_count() or 1)) // workers)
     print(f"[run] {len(todo)} jobs on {workers} workers ({threads} CPU threads each, "
           f"{len(urls) or 1} server(s))", flush=True)
     with ProcessPoolExecutor(workers, mp_context=ctx, initializer=_init_worker,

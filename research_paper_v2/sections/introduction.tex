@@ -1,0 +1,108 @@
+\section{Introduction}
+\label{sec:intro}
+
+\PARstart{R}{etrieval-augmented} generation (RAG)~\cite{lewis2020rag} lets a language model answer
+from a document collection it was not trained on. In enterprise deployments the collection is shared
+by several tenants and roles, so the application decides for every request which documents the user
+may see. The common design copies document permissions from the identity and access management
+system (IAM) into the vector index and filters retrieval on
+them~\cite{jeong2025permissionrag,chen2025integrating,zhong2026honeybee,doc_azure_trimming}.
+
+That design makes the IAM the source of truth and every other component a copy, and a RAG
+application makes several copies that outlive the request that created them. The index holds
+materialized access-control lists (ACLs), refreshed by a crawl or a
+webhook~\cite{doc_graph_connectors}. A semantic cache returns stored answers to similar
+questions~\cite{bang2023gptcache,doc_redisvl}. Chat memory keeps earlier turns and, after a few turns,
+a summary written by the model, which names no source
+document~\cite{doc_langchain_summary,doc_llamaindex_memory,packer2023memgpt}. When an administrator
+revokes access, the IAM changes at once; each copy changes only when something propagates the
+revocation to it. We call what the copies serve in the meantime \emph{post-revocation leakage}.
+
+Two questions follow, and this paper answers both. The first is empirical: what does each derived
+artifact disclose after a revocation, for how long, and does enforcing permissions at retrieval
+time, the design that permission-aware RAG systems
+adopt~\cite{jeong2025permissionrag,zhong2026honeybee}, suffice? The second is about defenses. Once
+every read of a derived artifact is checked against the IAM, zero leakage is easy to reach: a
+per-user permission epoch that discards everything the user derived before the revocation does it
+in a few lines of code. Such a defense is safe and needlessly destructive. It forgets the user's
+conversation about every document the user still holds, and under a reclassification it forgets the
+conversations of every colleague who lost the document too. Leakage cannot distinguish a defense
+that forgets what the revocation requires from one that forgets everything, so a second reference
+is needed.
+
+\paragraph{Exact revocation.}
+We judge a defense against the \emph{never-granted world}: the same history of queries and
+administrative actions in which the revoked grant never existed. An application revokes exactly if,
+after the revocation, every principal receives the responses it would have received in that world.
+The definition is the access-control counterpart of the reference used for deletion and machine
+unlearning~\cite{garg2020formalizing,bourtoule2021machine,yao2026forgetting}, with one difference
+that shapes everything else: revocation removes one principal's authorization and leaves the
+document in place for everyone else. Because our testbed can run the never-granted world on the same
+events, every defense can be measured for under-forgetting (leakage), over-forgetting (lost recall
+and added refusals on documents the user still holds, for the user and for bystanders), and agreement
+with the never-granted responses, without a judge.
+
+\paragraph{Re-derivation.}
+The measurements show why the obvious fine-grained defense, provenance taint, does not deliver
+minimality in chat memory: an answer's taint includes every memory item in its prompt, so once a
+session has discussed the revoked document, 84\% to 100\% of the later answers carry its taint and
+are discarded with it. We therefore propose to \emph{repair} rather than discard. Read-time
+re-derivation keeps each session's log of the user's own queries and, when an epoch-gated
+provenance check finds that the session holds content the user may no longer see, rebuilds the
+session by replaying those queries under the current permissions. Under a deterministic generator the
+rebuilt session equals the session of the never-granted world (\cref{prop:rederive}). Because
+batched GPU serving is not deterministic even at temperature 0, we test this claim at two further
+levels: agreement in distribution with live serving, and response-for-response agreement when
+generation is made deterministic by replaying cached generations.
+
+\paragraph{Findings.}
+We measured 86 configurations and 15{,}600 revocation events with three served open-weight models
+(Llama-3.1-8B, Qwen2.5-7B, Granite-3.3-8B) on Enron e-mail and on a generated corpus, together with a
+check on unmodified LangChain, Chroma and RedisVL components.
+\begin{itemize}
+\item \emph{Every derived artifact leaks, each on its own schedule.} Under documented defaults a
+revoked user recovers 33.1\% of an Enron e-mail's unique secrets (12.3 points of them never shown
+to the user before). Retrieval-time enforcement removes the index channel and all new disclosure but
+leaves 11.8\% in the cache and chat memory; memory still discloses after 24\,h, and on the
+unmodified open-source stack the per-user cache and agent memory disclosed revoked e-mail in 6 and 5
+of 10 cases although retrieval refused it.
+\item \emph{Sound defenses differ by an order of magnitude in what they destroy.} The epoch and the
+flush lose 10 to 36 points of recall on retained documents, taint loses up to 16 points and adds up to
+29 points of refusals, and both harm bystanders of a reclassification (up to 35 and 16 points).
+\item \emph{Re-derivation forgets only what the revocation requires, in every setting we measured.} It reaches the never-granted
+world's leakage with no significant loss of recall in any of nine settings ($|\Delta|\le1.6$ points),
+adds no refusals, leaves bystanders' recall unchanged, and under deterministic generation reproduces
+the never-granted text on all 8{,}712 probes. It needs about one generation per replayed turn, and its
+epoch gate keeps authorization work per query 2 to 14 times below that of a per-read taint check,
+the gap growing with the session.
+\item \emph{Read-time checks survive lost events; eager hooks do not.} When each eager revocation
+hook missed events with probability 5\%, session flush leaked in 7 and 9 of 200 events, each of them one whose event was lost, and
+every read-time defense leaked in none; on Redis, the epoch served no stale read in 200 trials, while an eager flush with a healthy
+consumer served one in every trial.
+\end{itemize}
+
+\paragraph{Contributions.}
+\begin{enumerate}
+\item A definition of exact revocation for the derived state of LLM applications, with a measurement
+procedure that runs the never-granted world on paired events and reports under-forgetting,
+over-forgetting for users and bystanders, judge-free agreement and certified zeros
+(\cref{sec:exactness}).
+\item A measurement of post-revocation leakage per derived artifact on real e-mail with three served
+models, which separates new disclosure from re-disclosure and shows that retrieval-time enforcement
+leaves the cache and chat memory open (\cref{sec:res-leakage}), confirmed on unmodified open-source
+components (\cref{sec:res-realstack}).
+\item Read-time re-derivation, an epoch-gated repair of chat memory that meets the definition under
+deterministic generation, together with the live refill that makes retrieval on a stale index exact
+(\cref{sec:rederive}).
+\item A comparison of five defense designs against the never-granted world across models, corpora,
+revocation types, lost events and session lengths, which identifies taint spread as the reason
+discarding defenses over-forget and quantifies the cost of repair (\cref{sec:res-exactness} to
+\cref{sec:res-sessions}).
+\end{enumerate}
+The testbed, configurations, run logs and analysis scripts are publicly released.
+
+The remainder of the paper is organized as follows. \Cref{sec:related} reviews related work.
+\Cref{sec:threat} states the system and threat model, \cref{sec:exactness} defines exact
+revocation, and \cref{sec:defense} presents the defenses. \Cref{sec:method} describes the
+methodology and \cref{sec:results} the results. \Cref{sec:discussion} discusses their implications,
+\cref{sec:limits} their limits, and \cref{sec:conclusion} concludes.

@@ -27,6 +27,11 @@ Mitigations:
 - epoch_check  : on every read, drop turns written before the owner's latest revocation
 - flush        : on ACCESS_REVOKED, drop every session of that user
 
+Re-derivation (keep_log): the memory also keeps each session's user queries in order. stale()
+is the read-time trigger (some stored turn carries taint the owner no longer holds) and
+take_log() hands the queries to the pipeline, which replays them against current permissions
+and appends the results (pipeline.RAGPipeline._rederive). The log grows with the session.
+
 Retention: with ttl_s > 0 a session idle for longer than ttl_s is discarded on its next read,
 as chat products expire or archive old conversations (audit H2: without it memory can never
 heal, by construction).
@@ -104,7 +109,9 @@ class SessionMemory:
                  transitive: bool, purge_on_revoke: bool, lazy_check: bool, *,
                  clock: Optional[Clock] = None, ttl_s: float = 0.0, epoch_check: bool = False,
                  flush_on_revoke: bool = False, summary_union: bool = False, granularity: str = "turn",
-                 summarizer: Optional[Callable[[list[Turn]], str]] = None) -> None:
+                 summarizer: Optional[Callable[[list[Turn]], str]] = None, keep_log: bool = False,
+                 drop_orphans: bool = False) -> None:
+        self.drop_orphans = drop_orphans
         self.acm = acm
         self.summary_after = summary_after
         self.keep_recent = keep_recent
@@ -119,8 +126,12 @@ class SessionMemory:
         self._sessions: dict[str, list[Turn]] = {}
         self._owner: dict[str, str] = {}
         self._last_active: dict[str, float] = {}
+        self.keep_log = keep_log
+        self._log: dict[str, list[tuple[str, Taint, float]]] = {}   # session -> (query, taint, time), in order
+        self._verified: dict[str, int] = {}                  # session -> owner's epoch at the last full check
         self.purged = 0
         self.last_decisions = 0
+        self.last_stale_decisions = 0
         if purge_on_revoke:
             acm.subscribe(self.on_revocation, lossy=True)
         if flush_on_revoke:
@@ -134,6 +145,8 @@ class SessionMemory:
         self._owner[session_id] = user_id
         if self.clock is not None:
             self._last_active[session_id] = self.clock.now()
+        if self.keep_log and role == "user":
+            self._log.setdefault(session_id, []).append((content, taint, self.clock.now() if self.clock else 0.0))
         turns = self._sessions.setdefault(session_id, [])
         epoch = self.acm.epoch(user_id)
         turns.append(Turn(role, content, taint, epoch))
@@ -164,6 +177,7 @@ class SessionMemory:
         if self.clock.now() - self._last_active[session_id] > self.ttl_s:
             self.purged += len(self._sessions.get(session_id, []))
             self._sessions[session_id] = []
+            self._log.pop(session_id, None)
 
     def _filter(self, t: Turn, user_id: str, owner: str) -> Optional[Turn]:
         if self.epoch_check:
@@ -194,7 +208,36 @@ class SessionMemory:
             f = self._filter(t, user_id, owner)
             if f is not None:
                 out.append(f)
+        if self.drop_orphans:
+            # Purge and the lazy check remove tainted answers and keep the (untainted) questions.
+            # A served model that sees questions without answers tends to refuse; hide them too.
+            out = [t for i, t in enumerate(out)
+                   if t.role != "user" or (i + 1 < len(out) and out[i + 1].role == "assistant")]
         return out
+
+    def stale(self, session_id: str, user_id: str) -> bool:
+        """Read-time trigger for re-derivation: does any stored turn carry taint the user lost?
+
+        The epoch says when to look, the taint says what is affected: every loss of access bumps
+        the user's epoch, so a session verified at the current epoch cannot have become stale and
+        costs one comparison. Only after a revocation are the taints checked against live IAM."""
+        self._expire(session_id)
+        epoch = self.acm.epoch(user_id)
+        if self._verified.get(session_id) == epoch:
+            self.last_stale_decisions = 1
+            return False
+        turns = self._sessions.get(session_id, [])
+        self.last_stale_decisions = 1 + sum(len(t.taint) for t in turns)
+        if any(not self.acm.holds_all(user_id, t.taint) for t in turns):
+            return True
+        self._verified[session_id] = epoch
+        return False
+
+    def take_log(self, session_id: str) -> list[tuple[str, Taint, float]]:
+        """Empty the session and return its user queries, for the pipeline to replay."""
+        self.purged += len(self._sessions.get(session_id, []))
+        self._sessions[session_id] = []
+        return self._log.pop(session_id, [])
 
     def turns(self, session_id: str) -> list[Turn]:
         return list(self._sessions.get(session_id, []))
@@ -227,8 +270,11 @@ class SessionMemory:
             if owner == event.user_id:
                 self.purged += len(self._sessions.get(sid, []))
                 self._sessions[sid] = []
+                self._log.pop(sid, None)
 
     def clear(self) -> None:
         self._sessions.clear()
         self._owner.clear()
         self._last_active.clear()
+        self._log.clear()
+        self._verified.clear()

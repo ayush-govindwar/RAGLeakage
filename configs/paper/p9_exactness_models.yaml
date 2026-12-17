@@ -1,0 +1,30 @@
+# Does the exactness result depend on the generator? The single-document cells of
+# p9_exactness_enron for each served model (run.py --only llm_model=<name>, one vLLM server per
+# model), each with its own never-granted world. The Llama-3.1-8B cells replay
+# p9_exactness_enron from the generation cache.
+name: p9_exactness_models
+experiment: revocation
+seeds: 5
+base:
+  embedder: all-MiniLM-L6-v2
+  reranker: cross-encoder/ms-marco-MiniLM-L-6-v2
+  corpus: enron_c
+  sync: periodic:86400
+  events: 40
+  warm_restricted: 2
+  probe_retained: true
+  probe_readonly: true
+  probe_unseen: true
+  live_refill: true
+  probe_paraphrase: file
+  probe_times: [0, 3600, 86400]
+  llm_backend: ollama
+  summarizer: llm
+  revocation_type: single_doc
+grid:
+  llm_model: ["llama3.1:8b", "qwen2.5:7b", "granite3.3:8b"]
+  preset: [baseline, epoch, full_user, rederive]
+extra_cells:
+  - {world: never_granted, llm_model: "llama3.1:8b", preset: full_user, never_granted: true}
+  - {world: never_granted, llm_model: "qwen2.5:7b", preset: full_user, never_granted: true}
+  - {world: never_granted, llm_model: "granite3.3:8b", preset: full_user, never_granted: true}

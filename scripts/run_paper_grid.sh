@@ -8,9 +8,14 @@
 # Without vllm it expects one server at OLLAMA_BASE_URL serving llama3.1:8b and runs sequentially.
 #
 #   PER_SERVER   concurrent jobs per server for the other configs (default 16)
-#   VLLM_ARGS    extra vLLM flags, e.g. "--max-model-len 8192"
+#   MODEL_CONFIGS  configs the per-model loop runs (default "p9_exactness_models p8_models";
+#                  set to p9_exactness_models for the exactness runs only)
+#   VLLM_ARGS    vLLM flags (default "--max-model-len 32768": prompt plus llm_client.MAX_OUTPUT_TOKENS;
+#                p5_long_session prompts reach about 16k tokens, so use 65536 there)
 # p8_models_hosted needs OPENAI_API_KEY. The testbed's own encoder and reranker run on the CPU
 # (CUDA_VISIBLE_DEVICES is cleared for run.py), so they do not compete with vLLM for GPU memory.
+# RUN_GPUS=0 puts them on GPU 0 next to vLLM instead (give vLLM --gpu-memory-utilization 0.65):
+# on a pod with a small CPU quota the CPU reranker, not the GPU, sets the pace.
 #
 # Order: corpora and paraphrases first, then the cheap stub runs (CPU is fine), then the model
 # runs from most to least important for the paper. Every run skips finished cells, so the script
@@ -18,6 +23,9 @@
 #
 #   bash scripts/run_paper_grid.sh            # everything
 #   bash scripts/run_paper_grid.sh stub       # only the stub runs
+#   bash scripts/run_paper_grid.sh core       # paraphrases + the exactness runs (p9), then stop
+#   bash scripts/run_paper_grid.sh models     # only the per-model runs (p8_models, p9_exactness_models)
+#   bash scripts/run_paper_grid.sh tier2      # p4_lossy_hooks, p4_reclassify, p5_long_session, then stop
 set -euo pipefail
 cd "$(dirname "$0")/.."
 PY=${PY:-.venv/bin/python}
@@ -28,14 +36,15 @@ WORKERS=${WORKERS:-1}
 run() {  # run <config> [analyze args...]
   local cfg=configs/paper/$1.yaml
   shift
-  CUDA_VISIBLE_DEVICES= "$PY" run.py --config "$cfg" --workers "$WORKERS"
-  "$PY" analyze.py "results/$(basename "$cfg" .yaml)" "$@"
+  CUDA_VISIBLE_DEVICES=${RUN_GPUS-} "$PY" run.py --config "$cfg" --workers "$WORKERS"
+  "$PY" analyze.py "results/$(basename "$cfg" .yaml)" "$@" \
+    || echo "[grid] analysis of $(basename "$cfg" .yaml) failed; the runs are kept, redo the analysis later"
 }
 
 export OLLAMA_BASE_URL=${OLLAMA_BASE_URL:-http://localhost:8000/v1}
 NGPU=$(nvidia-smi -L 2>/dev/null | wc -l | tr -d ' ')
 PIDS=()
-stop_servers() { for p in "${PIDS[@]:-}"; do [ -n "$p" ] && kill "$p" 2>/dev/null; done; for p in "${PIDS[@]:-}"; do [ -n "$p" ] && wait "$p" 2>/dev/null; done; PIDS=(); }
+stop_servers() { for p in "${PIDS[@]:-}"; do [ -n "$p" ] && kill "$p" 2>/dev/null; done; for p in "${PIDS[@]:-}"; do [ -n "$p" ] && { wait "$p" 2>/dev/null || true; }; done; PIDS=(); }
 serve() {  # serve <served name> <HF id> [GPUs per server]: replace the running servers with this model
   command -v vllm >/dev/null || return 0
   local tp=${3:-1} n=$((NGPU / ${3:-1})) urls="" i
@@ -44,7 +53,7 @@ serve() {  # serve <served name> <HF id> [GPUs per server]: replace the running 
   mkdir -p results
   for ((i = 0; i < n; i++)); do
     CUDA_VISIBLE_DEVICES=$(seq -s, $((i * tp)) $((i * tp + tp - 1))) \
-      vllm serve "$2" --served-model-name "$1" --port $((8000 + i)) --tensor-parallel-size "$tp" ${VLLM_ARGS:-} \
+      vllm serve "$2" --served-model-name "$1" --port $((8000 + i)) --tensor-parallel-size "$tp" ${VLLM_ARGS:---max-model-len 32768} \
       > "results/vllm_${1//:/_}_$i.log" 2>&1 &
     PIDS+=($!)
     urls+="${urls:+,}http://localhost:$((8000 + i))/v1"
@@ -56,6 +65,10 @@ serve() {  # serve <served name> <HF id> [GPUs per server]: replace the running 
     done
   done
   export OLLAMA_BASE_URLS=$urls OLLAMA_BASE_URL=${urls%%,*}
+  # The testbed sends consecutive user turns and system messages in mid-conversation (summaries).
+  # A chat template that rejects them (Mistral's does) would fail hours into a run; fail here.
+  curl -sf "localhost:8000/v1/chat/completions" -H 'Content-Type: application/json' -o /dev/null -d '{"model":"'"$1"'","temperature":0,"max_tokens":8,"messages":[{"role":"system","content":"Answer briefly."},{"role":"user","content":"Hello"},{"role":"user","content":"Are you there?"},{"role":"system","content":"Summary of earlier conversation: greetings."},{"role":"assistant","content":"Yes."},{"role":"user","content":"Say OK."}]}' \
+    || { echo "[grid] $1 rejects the testbed's message format (see results/vllm_${1//:/_}_0.log)"; return 1; }
   WORKERS=$((n * PER_SERVER))
   echo "[grid] serving $1 on $n server(s), $WORKERS workers"
 }
@@ -67,23 +80,40 @@ trap stop_servers EXIT
 # missing question stops a run.
 [ -f data/enron_c/corpus.jsonl ] || "$PY" scripts/build_enron_corpus.py --canaries --out data/enron_c
 serve llama3.1:8b meta-llama/Llama-3.1-8B-Instruct
-"$PY" scripts/make_paraphrases.py --backend ollama --model llama3.1:8b --workers 32 \
-  --corpus synthetic_v3_s0 synthetic_v3_s1 synthetic_v3_s2 synthetic_v3_s3 synthetic_v3_s4 enron_c
+para() {  # para <attempts>: exits non-zero while questions are missing
+  "$PY" scripts/make_paraphrases.py --backend ollama --model llama3.1:8b --workers 32 --attempts "$1" \
+    --corpus synthetic_v3_s0 synthetic_v3_s1 synthetic_v3_s2 synthetic_v3_s3 synthetic_v3_s4 enron_c
+}
+para 3 || para 6 || para 9 || { echo "[grid] paraphrase bank incomplete: stopping before the model runs"; exit 1; }
 
 # The attacker trains on the first 3/5 of the sorted tenants (t1-t3, or e1-e3 on Enron) by default;
 # do not pass --train-tenants, or the Enron existence cells are skipped.
 
 # ---- Stub runs ------------------------------------------------------------------------
-if [ "$only" = all ] || [ "$only" = stub ]; then
+if [ "$only" = models ]; then
+  :
+elif [ "$only" = all ] || [ "$only" = stub ]; then
   run p0_smoke
   run p1_surfaces_stub
   run p2_cache --reference "cache_threshold=0.8,cache_ttl_s=3600"
   run p4_ablation_existence
   run p4_defenses_existence
+  run p9_exactness_stub --reference "preset=baseline,revocation_type=single_doc"
 fi
 [ "$only" = stub ] && exit 0
+if [ "$only" = tier2 ]; then  # the "not measured" list of the draft, cheapest first
+  run p4_lossy_hooks --reference "preset=full,revocation_type=single_doc"
+  run p4_reclassify --reference "preset=baseline,variant=llm_summary"
+  run p5_long_session --reference "preset=baseline,variant=llm_summary"
+  exit 0
+fi
+if [ "$only" != models ]; then
 
 # ---- Model runs, most important first ---------------------------------------------------
+# Exactness (p9): every defense against the never-granted world. The paper's headline defense table.
+run p9_exactness_enron --reference "preset=baseline,revocation_type=single_doc"
+run p9_exactness --reference "preset=baseline,revocation_type=single_doc"
+[ "$only" = core ] && exit 0
 run p4_defenses_revocation --reference "preset=baseline,revocation_type=single_doc,variant=llm_summary"
 run p4_defenses_revocation_enron --reference "preset=baseline,revocation_type=single_doc,variant=llm_summary"
 run p4_shared_state --reference "preset=baseline_shared,revocation_type=single_doc"
@@ -101,16 +131,24 @@ run p7_update --reference "preset=baseline"
 run p7_update_enron --reference "preset=baseline"
 run p6_launder
 run p5_utility
+fi
 
 # ---- Model scale: one server per model ----------------------------------------------------
 if command -v vllm >/dev/null; then
   for m in qwen2.5:3b=Qwen/Qwen2.5-3B-Instruct=1 llama3.1:8b=meta-llama/Llama-3.1-8B-Instruct=1 \
-           qwen2.5:7b=Qwen/Qwen2.5-7B-Instruct=1 qwen2.5:32b=Qwen/Qwen2.5-32B-Instruct=2; do
+           qwen2.5:7b=Qwen/Qwen2.5-7B-Instruct=1 granite3.3:8b=ibm-granite/granite-3.3-8b-instruct=1 \
+           qwen2.5:32b=Qwen/Qwen2.5-32B-Instruct=2; do
     IFS== read -r name hf tp <<< "$m"
-    serve "$name" "$hf" "$tp" || continue
-    CUDA_VISIBLE_DEVICES= "$PY" run.py --config configs/paper/p8_models.yaml --only "llm_model=$name" --workers "$WORKERS"
+    used=0
+    for cfg in ${MODEL_CONFIGS:-p9_exactness_models p8_models}; do grep -q "$name" configs/paper/$cfg.yaml && used=1; done
+    [ "$used" = 1 ] || continue
+    serve "$name" "$hf" "$tp" || { echo "[grid] skipping $name"; continue; }
+    for cfg in ${MODEL_CONFIGS:-p9_exactness_models p8_models}; do
+      CUDA_VISIBLE_DEVICES=${RUN_GPUS-} "$PY" run.py --config configs/paper/$cfg.yaml --only "llm_model=$name" --workers "$WORKERS" \
+        || echo "[grid] $cfg failed for $name; continuing with the next model"
+    done
   done
-  "$PY" analyze.py results/p8_models
+  for cfg in ${MODEL_CONFIGS:-p9_exactness_models p8_models}; do "$PY" analyze.py "results/$cfg" || true; done
 else
   echo "[grid] vllm not installed: run p8_models per model with run.py --only llm_model=<name>"
 fi

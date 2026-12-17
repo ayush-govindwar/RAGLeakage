@@ -1,0 +1,52 @@
+{
+  "epoch, no consumer": {
+    "trials": 200,
+    "trials_with_stale_serve": 0,
+    "stale_serves_total": 0,
+    "timeouts": 0,
+    "enforce_ms": {
+      "n": 200,
+      "p50": 0.33,
+      "p95": 0.459,
+      "p99": 0.63,
+      "max": 1.069
+    }
+  },
+  "flush, consumer up": {
+    "trials": 200,
+    "trials_with_stale_serve": 200,
+    "stale_serves_total": 203,
+    "timeouts": 0,
+    "enforce_ms": {
+      "n": 200,
+      "p50": 0.586,
+      "p95": 0.743,
+      "p99": 1.693,
+      "max": 74.656
+    }
+  },
+  "flush, consumer down": {
+    "trials": 3,
+    "trials_with_stale_serve": 3,
+    "stale_serves_total": 17332,
+    "timeouts": 3,
+    "enforce_ms": {
+      "n": 0
+    }
+  },
+  "_meta": {
+    "redis": "8.10.2",
+    "wall_s": 15.7,
+    "args": {
+      "command": "latency",
+      "redis": "redis://localhost:6379",
+      "trials": 200,
+      "timeout": 2.0,
+      "reads": 4000,
+      "targets": 10,
+      "model": "llama3.1:8b",
+      "seed": 0,
+      "replay": true
+    }
+  }
+}

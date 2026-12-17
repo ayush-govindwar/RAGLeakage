@@ -1,0 +1,5 @@
+cell,vs,delta_LM,CI_cluster,p,p_wilcoxon,pairs,targets,p_holm
+preset=full_user,preset=epoch,"0.033 [0.000, 0.100]","[0.000, 0.100]",0.7090,1.0000,10,10,1.0000
+preset=rederive,preset=epoch,"0.050 [0.000, 0.150]","[0.000, 0.150]",0.7050,1.0000,10,10,1.0000
+world=never_granted,preset=epoch,"0.050 [0.000, 0.150]","[0.000, 0.150]",0.7050,1.0000,10,10,1.0000
+memory_drop_orphans=True,preset=epoch,"0.000 [0.000, 0.000]","[0.000, 0.000]",1.0000,1.0000,10,10,1.0000

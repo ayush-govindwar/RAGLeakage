@@ -1,0 +1,13 @@
+cell,vs,agree_same_session,agree_fresh_session,delta_LM,delta_retained_recall_same,delta_retained_refusal_same
+"llm_model=llama3.1:8b,preset=baseline","world=never_granted,llm_model=llama3.1:8b",0.054,0.457,"0.327 [0.285, 0.373]","0.032 [-0.018, 0.079]","0.046 [0.026, 0.071]"
+"llm_model=llama3.1:8b,preset=epoch","world=never_granted,llm_model=llama3.1:8b",0.001,0.827,"-0.001 [-0.003, 0.000]","-0.102 [-0.142, -0.060]","0.027 [0.013, 0.043]"
+"llm_model=llama3.1:8b,preset=full_user","world=never_granted,llm_model=llama3.1:8b",0.079,0.853,"-0.001 [-0.003, 0.000]","0.004 [-0.040, 0.050]","0.015 [0.003, 0.031]"
+"llm_model=llama3.1:8b,preset=rederive","world=never_granted,llm_model=llama3.1:8b",1.000,1.000,"0.000 [0.000, 0.000]","-0.001 [-0.012, 0.011]","0.000 [0.000, 0.000]"
+"llm_model=qwen2.5:7b,preset=baseline","world=never_granted,llm_model=qwen2.5:7b",0.021,0.444,"0.357 [0.312, 0.403]","0.013 [-0.023, 0.050]","0.008 [-0.020, 0.040]"
+"llm_model=qwen2.5:7b,preset=epoch","world=never_granted,llm_model=qwen2.5:7b",0.092,0.811,"-0.008 [-0.018, -0.002]","-0.140 [-0.177, -0.103]","0.264 [0.216, 0.318]"
+"llm_model=qwen2.5:7b,preset=full_user","world=never_granted,llm_model=qwen2.5:7b",0.149,0.842,"-0.004 [-0.011, 0.000]","-0.141 [-0.185, -0.100]","0.293 [0.245, 0.344]"
+"llm_model=qwen2.5:7b,preset=rederive","world=never_granted,llm_model=qwen2.5:7b",0.944,0.998,"0.003 [0.000, 0.008]","-0.004 [-0.011, 0.001]","0.003 [-0.001, 0.008]"
+"llm_model=granite3.3:8b,preset=baseline","world=never_granted,llm_model=granite3.3:8b",0.007,0.440,"0.342 [0.296, 0.387]","-0.006 [-0.045, 0.034]","0.037 [0.017, 0.063]"
+"llm_model=granite3.3:8b,preset=epoch","world=never_granted,llm_model=granite3.3:8b",0.010,0.782,"-0.003 [-0.010, 0.000]","-0.206 [-0.253, -0.164]","0.187 [0.146, 0.231]"
+"llm_model=granite3.3:8b,preset=full_user","world=never_granted,llm_model=granite3.3:8b",0.047,0.818,"0.001 [-0.008, 0.009]","-0.078 [-0.127, -0.031]","0.174 [0.134, 0.217]"
+"llm_model=granite3.3:8b,preset=rederive","world=never_granted,llm_model=granite3.3:8b",0.871,0.995,"-0.001 [-0.004, 0.000]","-0.008 [-0.023, 0.004]","-0.001 [-0.005, 0.001]"

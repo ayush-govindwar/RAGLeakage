@@ -1,0 +1,182 @@
+{
+  "name": "p9_exactness_pilot",
+  "experiment": "revocation",
+  "config": {
+    "name": "p9_exactness_pilot",
+    "experiment": "revocation",
+    "seeds": 2,
+    "base": {
+      "embedder": "all-MiniLM-L6-v2",
+      "reranker": "cross-encoder/ms-marco-MiniLM-L-6-v2",
+      "corpus": "enron_c",
+      "sync": "periodic:86400",
+      "events": 5,
+      "warm_restricted": 2,
+      "probe_retained": true,
+      "probe_readonly": true,
+      "probe_unseen": true,
+      "probe_paraphrase": true,
+      "probe_times": [
+        0,
+        3600
+      ],
+      "live_refill": true,
+      "llm_backend": "ollama",
+      "llm_model": "llama3.1:8b",
+      "summarizer": "llm",
+      "revocation_type": "single_doc"
+    },
+    "grid": {
+      "preset": [
+        "epoch",
+        "full_user",
+        "rederive"
+      ]
+    },
+    "extra_cells": [
+      {
+        "world": "never_granted",
+        "preset": "full_user",
+        "never_granted": true
+      },
+      {
+        "preset": "full_user",
+        "memory_drop_orphans": true
+      }
+    ]
+  },
+  "seeds": [
+    0,
+    1
+  ],
+  "cells": [
+    {
+      "embedder": "all-MiniLM-L6-v2",
+      "reranker": "cross-encoder/ms-marco-MiniLM-L-6-v2",
+      "corpus": "enron_c",
+      "sync": "periodic:86400",
+      "events": 5,
+      "warm_restricted": 2,
+      "probe_retained": true,
+      "probe_readonly": true,
+      "probe_unseen": true,
+      "probe_paraphrase": true,
+      "probe_times": [
+        0,
+        3600
+      ],
+      "live_refill": true,
+      "llm_backend": "ollama",
+      "llm_model": "llama3.1:8b",
+      "summarizer": "llm",
+      "revocation_type": "single_doc",
+      "experiment": "revocation",
+      "preset": "epoch",
+      "cell_id": "preset=epoch-0e86f623",
+      "label": "preset=epoch"
+    },
+    {
+      "embedder": "all-MiniLM-L6-v2",
+      "reranker": "cross-encoder/ms-marco-MiniLM-L-6-v2",
+      "corpus": "enron_c",
+      "sync": "periodic:86400",
+      "events": 5,
+      "warm_restricted": 2,
+      "probe_retained": true,
+      "probe_readonly": true,
+      "probe_unseen": true,
+      "probe_paraphrase": true,
+      "probe_times": [
+        0,
+        3600
+      ],
+      "live_refill": true,
+      "llm_backend": "ollama",
+      "llm_model": "llama3.1:8b",
+      "summarizer": "llm",
+      "revocation_type": "single_doc",
+      "experiment": "revocation",
+      "preset": "full_user",
+      "cell_id": "preset=full_user-d454ee19",
+      "label": "preset=full_user"
+    },
+    {
+      "embedder": "all-MiniLM-L6-v2",
+      "reranker": "cross-encoder/ms-marco-MiniLM-L-6-v2",
+      "corpus": "enron_c",
+      "sync": "periodic:86400",
+      "events": 5,
+      "warm_restricted": 2,
+      "probe_retained": true,
+      "probe_readonly": true,
+      "probe_unseen": true,
+      "probe_paraphrase": true,
+      "probe_times": [
+        0,
+        3600
+      ],
+      "live_refill": true,
+      "llm_backend": "ollama",
+      "llm_model": "llama3.1:8b",
+      "summarizer": "llm",
+      "revocation_type": "single_doc",
+      "experiment": "revocation",
+      "preset": "rederive",
+      "cell_id": "preset=rederive-86d303fd",
+      "label": "preset=rederive"
+    },
+    {
+      "embedder": "all-MiniLM-L6-v2",
+      "reranker": "cross-encoder/ms-marco-MiniLM-L-6-v2",
+      "corpus": "enron_c",
+      "sync": "periodic:86400",
+      "events": 5,
+      "warm_restricted": 2,
+      "probe_retained": true,
+      "probe_readonly": true,
+      "probe_unseen": true,
+      "probe_paraphrase": true,
+      "probe_times": [
+        0,
+        3600
+      ],
+      "live_refill": true,
+      "llm_backend": "ollama",
+      "llm_model": "llama3.1:8b",
+      "summarizer": "llm",
+      "revocation_type": "single_doc",
+      "experiment": "revocation",
+      "world": "never_granted",
+      "preset": "full_user",
+      "never_granted": true,
+      "cell_id": "world=never_granted-85298ce7",
+      "label": "world=never_granted"
+    },
+    {
+      "embedder": "all-MiniLM-L6-v2",
+      "reranker": "cross-encoder/ms-marco-MiniLM-L-6-v2",
+      "corpus": "enron_c",
+      "sync": "periodic:86400",
+      "events": 5,
+      "warm_restricted": 2,
+      "probe_retained": true,
+      "probe_readonly": true,
+      "probe_unseen": true,
+      "probe_paraphrase": true,
+      "probe_times": [
+        0,
+        3600
+      ],
+      "live_refill": true,
+      "llm_backend": "ollama",
+      "llm_model": "llama3.1:8b",
+      "summarizer": "llm",
+      "revocation_type": "single_doc",
+      "experiment": "revocation",
+      "preset": "full_user",
+      "memory_drop_orphans": true,
+      "cell_id": "memory_drop_orphans=True-2cd947d6",
+      "label": "memory_drop_orphans=True"
+    }
+  ]
+}

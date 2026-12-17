@@ -1,0 +1,15 @@
+cell,vs,delta_LM,CI_cluster,p,p_wilcoxon,pairs,targets,p_holm
+"warm_fillers=4,preset=full_user","warm_fillers=4,preset=epoch","0.000 [0.000, 0.000]","[0.000, 0.000]",1.0000,1.0000,30,30,1.0000
+"warm_fillers=4,preset=full_fine","warm_fillers=4,preset=epoch","0.000 [0.000, 0.000]","[0.000, 0.000]",1.0000,1.0000,30,30,1.0000
+"warm_fillers=4,preset=rederive","warm_fillers=4,preset=epoch","0.000 [0.000, 0.000]","[0.000, 0.000]",1.0000,1.0000,30,30,1.0000
+"warm_fillers=16,preset=epoch","warm_fillers=4,preset=epoch","0.000 [0.000, 0.000]","[0.000, 0.000]",1.0000,1.0000,30,30,1.0000
+"warm_fillers=16,preset=full_user","warm_fillers=4,preset=epoch","0.000 [0.000, 0.000]","[0.000, 0.000]",1.0000,1.0000,30,30,1.0000
+"warm_fillers=16,preset=full_fine","warm_fillers=4,preset=epoch","0.000 [0.000, 0.000]","[0.000, 0.000]",1.0000,1.0000,30,30,1.0000
+"warm_fillers=16,preset=rederive","warm_fillers=4,preset=epoch","0.000 [0.000, 0.000]","[0.000, 0.000]",1.0000,1.0000,30,30,1.0000
+"warm_fillers=40,preset=epoch","warm_fillers=4,preset=epoch","0.000 [0.000, 0.000]","[0.000, 0.000]",1.0000,1.0000,30,30,1.0000
+"warm_fillers=40,preset=full_user","warm_fillers=4,preset=epoch","0.000 [0.000, 0.000]","[0.000, 0.000]",1.0000,1.0000,30,30,1.0000
+"warm_fillers=40,preset=full_fine","warm_fillers=4,preset=epoch","0.000 [0.000, 0.000]","[0.000, 0.000]",1.0000,1.0000,30,30,1.0000
+"warm_fillers=40,preset=rederive","warm_fillers=4,preset=epoch","0.000 [0.000, 0.000]","[0.000, 0.000]",1.0000,1.0000,30,30,1.0000
+"world=never_granted,warm_fillers=4","warm_fillers=4,preset=epoch","0.000 [0.000, 0.000]","[0.000, 0.000]",1.0000,1.0000,30,30,1.0000
+"world=never_granted,warm_fillers=16","warm_fillers=4,preset=epoch","0.000 [0.000, 0.000]","[0.000, 0.000]",1.0000,1.0000,30,30,1.0000
+"world=never_granted,warm_fillers=40","warm_fillers=4,preset=epoch","0.000 [0.000, 0.000]","[0.000, 0.000]",1.0000,1.0000,30,30,1.0000

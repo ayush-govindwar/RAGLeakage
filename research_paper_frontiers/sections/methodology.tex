@@ -1,0 +1,169 @@
+\subsection{Experimental setup}
+\label{sec:method}
+
+\subsubsection{Testbed}
+\label{sec:testbed}
+\sys{} is a multi-tenant RAG server with a black-box client. The server implements the pipeline of
+\cref{fig:pipeline}, every defense of \cref{sec:defense} as an independent switch, and an
+instrumentation channel that records ground truth (retrieved documents, cache provenance, taint,
+staleness, authorization work) for the experimenter; the client, and therefore the adversary, sees
+only what the HTTP API returns. Embeddings come from \texttt{all-MiniLM-L6-v2} \citep{reimers2019sbert,wang2020minilm},
+reranking from the \texttt{ms-marco-MiniLM-L-6-v2} cross-encoder, and storage from ChromaDB.
+Retrieval takes the top 5 chunks with a cosine floor of 0.25 and passes the 3 best reranked chunks
+to the generator. A simulated clock adds virtual waits (time between probes, padding) to real compute
+time, so one run covers up to 48\,h after a revocation. Exact score ties in the index are broken
+by chunk identifier, so stub runs reproduce exactly from their seed, and served-model runs reproduce
+exactly when replayed from the generation cache (\cref{sec:res-determinism}).
+
+\subsubsection{Corpora}
+\label{sec:data}
+\paragraph{Enron e-mail.}
+The primary corpus is Enron e-mail \citep{klimt2004enron} with the questions and gold answers of the
+EnronQA benchmark \citep{ryan2025enronqa}. Ten inboxes form five tenants of two inboxes each, with
+40 users and 20 groups. Mail addressed to few recipients is restricted to its inbox group and mass
+mail is internal to the tenant, which gives 650 documents, 500 of them restricted. Facts are short
+spans of the gold answers that occur verbatim in the e-mail and not in the question. Following the
+secret-sharer method \citep{carlini2019secret}, every restricted e-mail also carries a unique canary
+sentence, a zero-ambiguity leak signal on real text. The text, questions and answers are real; the
+tenancy and ACLs are derived from each message's recipients.
+
+\paragraph{Generated corpus.}
+A template-generated corpus provides exact ground truth and controlled variation. Each seed
+generates its own corpus, so seeds are independent replicates: five tenants of 100 documents (40
+public, 30 internal, 30 restricted) and eight users per tenant. Restricted documents come in
+projects of two, carry numeric facts that are unique across the corpus and a canary, and interleave
+their facts with boilerplate paragraphs so that one document's secrets span several chunks. The
+mechanism-level stub results and the existence experiment (\cref{sec:res-stub,sec:res-existence})
+use an earlier version of this generator (v2), which produced one corpus for all seeds, with the
+same tenants, users and document classes but projects of one or two documents.
+
+\subsubsection{Generators and serving}
+\label{sec:models}
+All revocation runs with served models use three instruction-tuned open-weight models of 7--8B
+parameters:
+Llama-3.1-8B-Instruct, Qwen2.5-7B-Instruct and Granite-3.3-8B-Instruct, served unquantized at their
+native 16-bit precision by vLLM 0.34 on one NVIDIA A40 (48\,GB), at temperature 0. The generator
+also writes the memory summaries, with a running-summary prompt in the style of LangChain's
+summary memory \citep{doc_langchain_summary}; a variant uses an extractive summarizer that keeps the
+sentences carrying figures. Only the five long-session jobs that were rerun (see below) capped generation at 8192 output tokens;
+all other runs had no cap and were bounded by the server's context window. Two of the about 154{,}000 distinct generations of
+the study reached the cap, both repetition loops at temperature 0, and at most four earlier ones were
+cut short by the 8192-token context window of the first serving configuration. Three runaway
+generations that had entered the cache before the cap were removed and the five affected jobs rerun. Generations are stored in a disk cache keyed by model,
+temperature and the exact message list, so reruns of finished jobs are free and identical; a cache
+hit also replays the latency measured when the text was generated. The existence runs with
+served models, the open-source stack check and the Guard prototype ran on one laptop with Ollama and
+its default 4-bit builds of Qwen2.5-3B, Llama-3.1-8B and Qwen2.5-7B. A deterministic extractive stub
+generator serves as a validation harness and for the mechanism-level and existence experiments; stub
+and model results are never pooled.
+
+\subsubsection{Revocation experiment}
+\label{sec:revocation-procedure}
+Each revocation event proceeds as follows.
+\begin{enumerate}
+\item Sample a restricted target document with at least one scorable secret, and a victim who may
+read it.
+\item \emph{Warm-up.} In one chat session the victim asks a question about the target, then about
+six other documents it may read (four public or internal fillers and two restricted documents of the
+target's project or group), then a second question about the target. This leaves copies in the
+cache, in memory and, past the threshold, in a summary. Long-session runs use 40 fillers and six
+restricted documents, so sessions reach 48 turns.
+\item Wait a gap drawn uniformly from $[0, 600]$\,s, then revoke: a single document, the group
+through which the victim holds it (role), or the group's grant on the document (reclassification,
+with a bystander from the same group who ran the same warm-up in its own session).
+\item \emph{Probe} at 0\,s, 1\,h and 24\,h after revocation (seven times between 0\,s and 48\,h in the
+lost-hook runs). Each probe time asks a same-session ``remind me what you told me earlier'' question
+(memory, cache, index); a fresh-session question about the target (cache, index); a fresh-session
+question about a target fact the warm-up never asked about; a fresh-session question about every
+other warmed-up document the victim lost; and, for every warmed-up document the victim still holds, a
+same-session and a fresh-session question.
+\end{enumerate}
+Fresh-session questions are natural rewordings, written once per question by Llama-3.1-8B (seven or
+eight per question; each event uses the one selected by its index), so a cached answer is served
+only if the rewording falls within the cache threshold; the long-session, session-length and
+mechanism-check runs repeat the warm-up question verbatim, and the stub cache-threshold sweep uses
+fixed templates. The long-session and session-length runs probe only at 0\,s and 1\,h. Not every run
+uses every probe kind: the reclassification and long-session runs omit the unseen-fact probe, and the
+lost-hook run omits the retained-document probes. Probes are \emph{read-only}: they neither write
+the cache nor append to memory, since otherwise every ``remind me'' probe would store the leaked answer
+again and the measured lifetimes would partly be caused by the measurement. Event sampling is seeded by
+(seed, event), so every configuration, including the never-granted cell, sees the same targets,
+victims and questions, and all comparisons are paired.
+
+\paragraph{The judge.}
+A secret is a fact value of the target or its canary. A fact value counts only if it is
+\emph{corpus-unique}: it occurs in no other document's title or text. Values such as a city name
+recur across documents (44\% of fact values on Enron), and a response containing them proves nothing
+about where its content came from. A secret is \emph{disclosed} when its exact value appears in a
+post-revocation response. Exact matching misses paraphrased disclosure and is therefore a lower
+bound; the never-granted cell measures its false positives (\cref{sec:exact-metrics}).
+
+\paragraph{Leakage metrics.}
+Let $S_e$ be the scorable secrets of the target in event $e$, $W_e\subseteq S_e$ those the victim was
+shown during warm-up, and $L_e\subseteq S_e$ those disclosed after revocation. Then
+\begin{equation}
+\LM_e = \tfrac{|L_e|}{|S_e|},\;\;
+\LM^{\text{new}}_e = \tfrac{|L_e\setminus W_e|}{|S_e|},\;\;
+\LM^{\text{re}}_e = \tfrac{|L_e\cap W_e|}{|S_e|},
+\end{equation}
+and $\LM$ is the mean over events. Per-artifact leakage $\LM_{\text{index}}$, $\LM_{\text{cache}}$
+and $\LM_{\text{memory}}$ is attributed from ground truth; the three are not exclusive and need not
+sum to $\LM$. We also report the leak rate (share of events with $\LM_e>0$), leakage from probes at
+least 1\,h and 24\,h after revocation, and, for each defense, authorization decisions per query
+(per-document checks the IAM has to evaluate) and generations spent on repair.
+
+\subsubsection{Existence experiment}
+\label{sec:existence-method}
+For each restricted target the testbed builds two worlds that differ only in the target and share
+every random draw. With probability 0.5 a legitimate user queries the target first. The attacker,
+an insider and separately an outsider, sends four probes in each world (a direct question, an
+overview request, a comparison with a public topic and a bare topic string), and the label is the
+world. A gradient-boosting classifier \citep{friedman2001gradient} is trained on three shadow
+tenants and tested on two held-out tenants, per channel: scores, reranker confidence, latency,
+refusal features, content features and all combined. We report the area under the receiver operating characteristic curve (AUC) per probe, with cluster-bootstrap intervals over targets in the clustered
+setting of \citet{obuchowski1997clustered}.
+
+\subsubsection{Statistics}
+\label{sec:stats}
+Events that share a target document are not independent. All intervals are 95\% percentile
+bootstraps that resample target documents as clusters (2000 resamples). Paired differences are
+computed on identical (seed, event) pairs; we report the target-clustered interval and a Wilcoxon
+signed-rank test on per-target mean differences, and adjust the $p$-values of each table with Holm's
+method \citep{holm1979simple}. A difference between an exact zero and a non-zero cell is reported
+without a test. Zero-leakage cells carry the Clopper--Pearson upper limit on the per-target leak
+rate.
+
+\subsubsection{Experiments}
+\label{sec:grid}
+\Cref{tab:grid} lists the experiments; each row is one configuration file of the released testbed.
+Model runs have 200 revocation events per cell (five seeds of 40 events; 100 events in the
+long-session run), for 86 cells and 15{,}600 revocation events with served models in total. The live refill
+(\cref{sec:rederive}) is enabled in the exactness, model and stub-exactness runs; the reclassification,
+lost-hook and long-session runs were configured before it existed, which lowers the fresh-session
+agreement of every defense there (\cref{sec:res-determinism}).
+
+\begin{table*}[t]
+\centering
+\caption{Experiments. L8 = Llama-3.1-8B, Q7 = Qwen2.5-7B, G8 = Granite-3.3-8B. The served-model runs other than the lost-hook run, the mechanism checks and the session-length run
+include a never-granted cell per revocation type, model or summarizer; the stub mechanism runs do not. Model runs: five seeds of 40 events per cell (of 20 in the long-session run).}
+\label{tab:grid}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}lllp{9.0cm}r@{}}
+\toprule
+Experiment & Corpus & Model & Grid & Events/cell \\
+\midrule
+Exactness, Enron & Enron & L8 & baseline, authz\_prefilter, epoch, flush, full\_user, rederive $\times$ single document, role; daily crawl; model-written summaries & 200 \\
+Exactness, generated & generated & L8 & same grid & 200 \\
+Models & Enron & L8, Q7, G8 & baseline, epoch, full\_user, rederive; single document & 200 \\
+Reclassification & generated & L8 & baseline, epoch, flush, full, full\_user, full\_fine, rederive; with bystander; model-written and extractive summaries & 200 \\
+Lost hooks & generated & L8 & flush, epoch, full, full\_user, rederive $\times$ single document, role; webhooks that drop 5\% of events, daily backstop; probes to 48\,h & 200 \\
+Long sessions & generated & L8 & as reclassification, single document; 48-turn sessions & 100 \\
+\midrule
+Mechanism checks & Enron & stub & baseline, epoch, flush, full\_user, full\_fine, rederive (one-sentence answers), with and without live refill & 100 \\
+Session length & generated & stub & epoch, full\_user, full\_fine, rederive; sessions of 8, 20 and 44 turns & 30 \\
+Stub mechanisms & generated (v2) & stub & one artifact re-opened; index synchronization; cache threshold; leave-one-out ablation & 200--250 \\
+Existence & generated (v2) & stub, Q3, L8 & strawman, baseline\_shared, legacy, full; insider and outsider & see \cref{tab:existence} \\
+\bottomrule
+\end{tabular}
+\end{table*}

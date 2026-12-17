@@ -1,0 +1,34 @@
+% Standalone source of figures/pipeline.pdf (tectonic -X compile figures/pipeline.tex).
+\documentclass[border=2pt]{standalone}
+\usepackage{newtxtext,newtxmath}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,fit,backgrounds,calc}
+\begin{document}
+\begin{tikzpicture}[
+  font=\footnotesize,
+  box/.style={draw, rounded corners=2pt, minimum height=8mm, align=center, inner sep=3pt, fill=white},
+  art/.style={box, fill=orange!12, draw=orange!70!black},
+  src/.style={box, fill=blue!8, draw=blue!60!black},
+  flow/.style={-{Latex[length=2mm]}, thick},
+  sync/.style={-{Latex[length=2mm]}, dashed, draw=gray!70!black},
+  chk/.style={-{Latex[length=2mm]}, densely dotted, very thick, draw=green!45!black}]
+\node[box] (user) {User $u$\\(session $s$)};
+\node[art, right=7mm of user] (cache) {Semantic cache\\{\scriptsize threshold, TTL}};
+\node[art, right=7mm of cache] (index) {Vector index\\{\scriptsize chunks + ACL copy}};
+\node[box, right=7mm of index] (rerank) {Reranker};
+\node[box, right=7mm of rerank] (llm) {Generator\\(LLM)};
+\node[art, below=9mm of llm] (mem) {Chat memory\\{\scriptsize turns + summary}};
+\node[src, below=9mm of index] (iam) {IAM\\{\scriptsize source of truth}};
+\node[src, below=9mm of cache] (docs) {Document\\store};
+\draw[flow] (user) -- node[above]{\scriptsize query} (cache);
+\draw[flow] (cache) -- node[above]{\scriptsize miss} (index);
+\draw[flow] (index) -- node[above]{\scriptsize top-$k$} (rerank);
+\draw[flow] (rerank) -- (llm);
+\draw[flow] (mem) -- node[right]{\scriptsize read} (llm);
+\draw[flow] (llm.south east) to[bend left=35] node[right]{\scriptsize write} (mem.north east);
+\draw[flow] (llm.north) to[bend right=14] node[above]{\scriptsize answer, written to cache} (cache.north);
+\draw[sync] (iam) -- node[right, align=left]{\scriptsize crawl /\\[-2pt]\scriptsize webhook} (index);
+\draw[sync] (docs) -- node[above, sloped]{\scriptsize ingest} (index);
+\draw[chk] (iam.east) -- node[below, align=center]{\scriptsize read-time checks\\[-2pt]\scriptsize (live ACL, epoch, taint)} (mem.west);
+\end{tikzpicture}
+\end{document}

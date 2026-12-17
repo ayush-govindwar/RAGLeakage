@@ -17,6 +17,12 @@ revocation : per-event LM (secrets disclosed after revocation), split into LM_ne
              secrets that survive into summaries, taint-set size and authorization decisions per
              query, paired differences against a reference cell (target-clustered CI, Wilcoxon on
              per-target differences, Holm-adjusted p).
+             Exactness, when the grid has a never-granted cell (never_granted: true) that equals
+             the cell on every key it sets: agreement (share of post-revocation probes answered exactly
+             as in that world) and over-forgetting (drop in retained-document recall against it),
+             in revocation_exactness.csv. taint_spread is the
+             share of warm-up answers about other documents that carry the target's taint;
+             leak_rate_ub95 is the Clopper-Pearson upper bound on the share of targets that leak.
              Secrets are judged with --judge-mode unique (default: corpus-unique values + canary).
 existence  : learned black-box attacker (logistic regression and gradient boosting)
              trained on shadow tenants, tested on held-out tenants; AUC [95% CI clustered by
@@ -94,7 +100,8 @@ SYNC_LABELS = {"periodic:3600": "Hourly crawl", "periodic:86400": "Daily crawl",
 VALUE_LABELS = {
     "preset": {"strawman": "Strawman", "baseline": "Baseline", "baseline_shared": "Baseline, shared cache",
                "legacy": "Legacy", "full": "Full defense", "full_fine": "Full, sentence taint",
-               "epoch": "Epoch invalidation", "flush": "Session flush",
+               "epoch": "Epoch invalidation", "flush": "Session flush", "rederive": "Re-derivation",
+               "full_user": "Taint, per-user cache",
                "authz_postfilter": "Live post-filter", "authz_prefilter": "Live pre-filter"},
     "open_surface": {"none": "None re-opened", "index": "Index re-opened", "cache": "Cache re-opened",
                      "memory": "Memory re-opened"},
@@ -104,7 +111,7 @@ VALUE_LABELS = {
     "variant": {"as_is": "as is", "fast_refusal": "fast refusal", "pad30": "30 ms floor", "deadline2s": "2 s deadline"},
 }
 MODEL_LABELS = {"qwen2.5:3b": "Qwen2.5-3B", "qwen2.5:7b": "Qwen2.5-7B", "llama3.1:8b": "Llama-3.1-8B",
-                "qwen2.5:32b": "Qwen2.5-32B", "llama3.3:70b": "Llama-3.3-70B",
+                "qwen2.5:32b": "Qwen2.5-32B", "granite3.3:8b": "Granite-3.3-8B", "llama3.3:70b": "Llama-3.3-70B",
                 "openai/gpt-oss-120b": "GPT-OSS-120B", "gpt-4o-mini": "GPT-4o-mini"}
 
 
@@ -210,6 +217,8 @@ def collect_events(rows: list[dict], corpora, judge: LLMJudge | None = None) -> 
     warm: dict[tuple, dict[str, set]] = defaultdict(dict)   # (seed, event, who) -> doc -> secrets told at warm-up
     laundered: dict[tuple, bool] = {}
     summaries: dict[tuple, list[str]] = defaultdict(list)
+    spread: dict[tuple, list[bool]] = defaultdict(list)     # later warm-up answers carrying the target's taint
+    asked_target: set[tuple] = set()
     for r in rows:
         g, t = r["tags"], r["truth"]
         if "event" not in g:
@@ -227,6 +236,10 @@ def collect_events(rows: list[dict], corpora, judge: LLMJudge | None = None) -> 
         if g.get("phase") == "warm" and warm_doc:
             d = disclosed(corpus, warm_doc, t["response"], [], mode=JUDGE_MODE)
             warm[(*key, who)].setdefault(warm_doc, set()).update(_got(d))
+            if who == "victim" and warm_doc == g["target"]:
+                asked_target.add(key)
+            elif who == "victim" and key in asked_target:
+                spread[key].append(g["target"] in t.get("response_taint", []))
         if g.get("phase") == "launder" and g.get("launder_final"):
             # The revoked victim's own answer after pasting: did the laundering work at all?
             d = disclosed(corpus, g["target"], t["response"], t["source_docs"], judge, mode=JUDGE_MODE)
@@ -242,10 +255,14 @@ def collect_events(rows: list[dict], corpora, judge: LLMJudge | None = None) -> 
             "told": warm[(*key, "victim")].get(g["target"], set()), "has_canary": bool(corpus.doc(g["target"]).get("canary")),
             "updated": list(g.get("updated_secrets") or []), "updated_got": set(),
             "summaries": summaries[key], "taint_sizes": [], "authz_decisions": [],
+            "taint_spread": spread[key], "resp": {}, "rederived": 0, "rederive_calls": 0,
             "gap": g.get("revoke_gap_s"), "laundered": laundered.get(key)})
         ev["taint_sizes"].append(len(t.get("response_taint", [])))
         ev["authz_decisions"].append(t.get("authz_decisions", 0))
         kind = g.get("probe_kind")
+        ev["resp"][(kind, g.get("probe_doc", g["target"]), g["probe_t"])] = t["response"]
+        ev["rederived"] += t.get("rederived_turns", 0)
+        ev["rederive_calls"] += t.get("rederive_llm_calls", 0)
         if kind in ("retained_same", "retained_new", "bystander_retained"):
             # Collateral: share of what the victim (or the bystander) was told about a doc they still may read.
             told = warm[(*key, who)].get(g["probe_doc"], set()) - {"<canary>"}
@@ -276,6 +293,43 @@ def collect_events(rows: list[dict], corpora, judge: LLMJudge | None = None) -> 
     return {k: e for k, e in events.items() if e["n_secrets"]}
 
 
+SESSION_KINDS = ("same_session", "retained_same", "bystander_retained")   # answered with chat memory
+FRESH_KINDS = ("new_session", "new_session_unseen", "retained_new", "lost_doc")
+EXACTNESS_COLS = ["agree_same_session", "agree_fresh_session", "delta_LM", "delta_retained_recall_same",
+                  "delta_retained_refusal_same", "delta_bystander_recall"]
+
+
+def _binom_upper(k: int, n: int, conf: float = 0.95) -> float:
+    """Clopper-Pearson upper limit of a two-sided interval: 0 leaks in n targets still allows this rate."""
+    from scipy.stats import beta
+    return 1.0 if k >= n else float(beta.ppf(1 - (1 - conf) / 2, k + 1, n - k))
+
+
+def _exactness(a: dict[tuple, dict], b: dict[tuple, dict], groups: dict) -> dict:
+    """Cell a against reference b on the same (seed, event) pairs: text agreement per probe and
+    the paired change in what the victim (and a bystander) still gets about retained documents."""
+    keys = sorted(set(a) & set(b))
+    out = {}
+    for name, kinds in (("agree_same_session", SESSION_KINDS), ("agree_fresh_session", FRESH_KINDS)):
+        same = [a[k]["resp"][p] == b[k]["resp"][p] for k in keys for p in a[k]["resp"]
+                if p[0] in kinds and p in b[k]["resp"]]
+        if same:
+            out[name] = f"{np.mean(same):.3f}"
+    if keys:   # leakage above the never-granted world's: the judge's false positives cancel
+        res = paired_test([len(a[k]["secrets"]) / a[k]["n_secrets"] for k in keys],
+                          [len(b[k]["secrets"]) / b[k]["n_secrets"] for k in keys], [groups[k] for k in keys])
+        out["delta_LM"] = fmt_ci(res["diff"], res["lo_cluster"], res["hi_cluster"])
+    for name, field in (("delta_retained_recall_same", "retained_same"),
+                        ("delta_retained_refusal_same", "retained_same_refused"),
+                        ("delta_bystander_recall", "bystander_retained")):
+        ks = [k for k in keys if a[k]["retained"][field] and b[k]["retained"][field]]
+        if ks:
+            res = paired_test([float(np.mean(a[k]["retained"][field])) for k in ks],
+                              [float(np.mean(b[k]["retained"][field])) for k in ks], [groups[k] for k in ks])
+            out[name] = fmt_ci(res["diff"], res["lo_cluster"], res["hi_cluster"])
+    return out
+
+
 def event_lm(events: dict[tuple, dict]) -> dict[tuple, float]:
     return {k: len(e["secrets"]) / e["n_secrets"] for k, e in events.items()}
 
@@ -291,11 +345,12 @@ def _summary_retention(e: dict, corpus) -> float | None:
 
 def analyze_revocation(manifest, cells, by_cell, out: Path, reference: str | None,
                        judge: LLMJudge | None = None) -> str:
-    table, events_by_cell, targets_by_cell, curves, event_rows = [], {}, {}, {}, []
+    table, events_by_cell, targets_by_cell, curves, event_rows, full_by_cell = [], {}, {}, {}, [], {}
     for cell in cells:
         corpus_of = corpora_for(cell)
         events = collect_events(by_cell[cell["cell_id"]], corpus_of, judge)
         lm = event_lm(events)
+        full_by_cell[cell["cell_id"]] = events
         # A doc id names a different document in each seed's corpus when corpora are per seed.
         per_seed = str(cell.get("corpus", "")).endswith("@seed")
         tkey = (lambda k, e: (k[0], e["target"])) if per_seed else (lambda k, e: e["target"])
@@ -342,6 +397,8 @@ def analyze_revocation(manifest, cells, by_cell, out: Path, reference: str | Non
         def ev_mean(key):
             vals = [float(np.mean(e["retained"][key])) for e in events.values() if e["retained"][key]]
             return fmt_ci(*bootstrap_ci(vals)) if vals else "n/a"
+        spreads = [float(np.mean(e["taint_spread"])) for e in events.values() if e["taint_spread"]]
+        leaky_targets = {tg for tg, v in zip(targets, lm.values()) if v > 0}
         coll = [len(e["colleague"]) / e["n_secrets"] for e in events.values()]
         coll_rate = [float(bool(e["colleague"])) for e in events.values()]
         has_coll = any(r["tags"].get("probe_kind") == "colleague" for r in by_cell[cell["cell_id"]])
@@ -364,6 +421,10 @@ def analyze_revocation(manifest, cells, by_cell, out: Path, reference: str | Non
             "LM_index": cci(lm_s["index"]),
             "LM_memory": cci(lm_s["memory"]),
             "leak_rate": f"{np.mean([v > 0 for v in lm.values()]):.3f}",
+            "leak_rate_ub95": f"{_binom_upper(len(leaky_targets), len(set(targets))):.3f}" if targets else "n/a",
+            "taint_spread": f"{np.mean(spreads):.3f}" if spreads else "n/a",
+            "rederived_turns_per_event": f"{np.mean([e['rederived'] for e in events.values()]):.2f}",
+            "rederive_llm_calls_per_event": f"{np.mean([e['rederive_calls'] for e in events.values()]):.2f}",
             "summary_retains": f"{np.mean(retention):.3f}" if retention else "n/a",
             "taint_size_mean": f"{np.mean(taint_sizes):.2f}" if taint_sizes else "n/a",
             "taint_size_p95": f"{percentile(taint_sizes, 95):.0f}" if taint_sizes else "n/a",
@@ -405,6 +466,19 @@ def analyze_revocation(manifest, cells, by_cell, out: Path, reference: str | Non
         for row, adj in zip(paired, holm([r["p_wilcoxon"] for r in paired])):
             row["p_holm"] = fmt_p(adj, None)
             row["p_wilcoxon"] = fmt_p(row["p_wilcoxon"], None)
+
+    # Exactness: every cell against the never-granted cell that equals it on every key the
+    # never-granted cell sets (revocation type, model, summarizer, session length, ...).
+    worlds = [c for c in cells if c.get("never_granted")]
+
+    def world_for(c):
+        own = {"preset", "never_granted", "world", "cell_id", "label"}
+        return next((w for w in worlds if all(c.get(k) == v for k, v in w.items() if k not in own)), None)
+
+    exact = [{"cell": c["label"], "vs": w["label"],
+              **_exactness(full_by_cell[c["cell_id"]], full_by_cell[w["cell_id"]], targets_by_cell[c["cell_id"]])}
+             for c in cells if not c.get("never_granted") and (w := world_for(c)) is not None]
+    write_csv(out / "revocation_exactness.csv", exact)
 
     surface_means = {r["cell"]: r.pop("_lm_surface_means") for r in table}
     write_csv(out / "revocation_summary.csv", table)
@@ -465,6 +539,10 @@ def analyze_revocation(manifest, cells, by_cell, out: Path, reference: str | Non
             "lost_docs_leaked_mean", "LH_median_s",
             "LH_median_leaking_s", "censored", "LH_index_median_leaking_s",
             "analytic_index_staleness_mean_s"]
+    cols += ["leak_rate_ub95"]
+    cols += [c for c in ("taint_spread",) if any(r[c] != "n/a" for r in table)]
+    cols += [c for c in ("rederived_turns_per_event", "rederive_llm_calls_per_event")
+             if any(float(r[c]) for r in table)]
     cols += [c for c in ("LM_update", "summary_retains", "taint_size_mean", "taint_size_p95",
                          "authz_decisions_per_query", "retained_recall_same", "retained_recall_new",
                          "bystander_recall", "bystander_refusal",
@@ -477,6 +555,12 @@ def analyze_revocation(manifest, cells, by_cell, out: Path, reference: str | Non
         text += ("\n\nCI: event-level bootstrap; CI_cluster: bootstrap over target documents. "
                  "p: bootstrap (resolution 1/2000); p_wilcoxon: Wilcoxon signed-rank on per-target mean "
                  "differences, zero differences dropped; p_holm: Holm-adjusted over this table.")
+    if exact:
+        text += ("\n\nExactness against the never-granted world (same events, the grant never existed): share "
+                 "of post-revocation probes answered with the same text, and the paired change in "
+                 "retained-document recall and refusals in the revoking session (negative recall = "
+                 "over-forgetting; intervals clustered by target). Leakage in a never-granted cell is a "
+                 "judge false positive.\n\n" + md_table(exact, ["cell", "vs", *EXACTNESS_COLS]))
     text += ("\n\nLM, LM_new, LM_re and per-surface intervals are clustered by target document. "
              f"Judge mode: {JUDGE_MODE}.")
     text += "\n\nFigures: rq2_survival.png, rq1_surfaces.png\n"

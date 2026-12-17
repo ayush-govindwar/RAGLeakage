@@ -17,6 +17,8 @@ generation latency; a cache hit sleeps that long on the shared Clock, so reruns 
 free, identical, and keep their timing shape. A replayed latency is one measurement reused,
 so identical prompts in the two twin worlds get identical timing. Timing experiments should
 run with use_cache=False (cell key llm_cache: false), which measures every call afresh.
+Every generation is capped at MAX_OUTPUT_TOKENS (repetition loops; see the constant). The cap is
+not part of the cache key: it binds on no cached entry.
 
 summarize() writes a rolling chat summary with the same model, in the style of LangChain's
 ConversationSummaryMemory, so real-model runs do not depend on the extractive stand-in.
@@ -39,6 +41,14 @@ from .clock import Clock
 from .session_memory import strip_prefixes
 
 CACHE_DIR = Path(__file__).resolve().parents[2] / ".cache" / "llm"
+
+# Output cap for every real-backend generation. At temperature 0 an 8B model occasionally falls
+# into a repetition loop (seen on 7 Dec 2026: a rolling summary and an answer that repeated one
+# clause for about 15.7k tokens); without a cap such a turn fills the context window and every
+# later prompt of the session carries it. The cap is above every other generation in the cache
+# (max 6,893 tokens), so it binds only on such loops; the three cached loops were removed. The
+# serving context must hold the prompt plus this many tokens (vLLM: --max-model-len >= 32768).
+MAX_OUTPUT_TOKENS = 8192
 
 DEFAULT_MODELS = {
     "stub": "stub-extractive-v1",
@@ -174,10 +184,11 @@ class LLMClient:
                         for m in messages if m["role"] != "system"]
             resp = self._client.models.generate_content(
                 model=self.model, contents=contents,
-                config=types.GenerateContentConfig(system_instruction=system, temperature=self.temperature))
+                config=types.GenerateContentConfig(system_instruction=system, temperature=self.temperature,
+                                                   max_output_tokens=MAX_OUTPUT_TOKENS))
             return (resp.text or "").strip()
         resp = self._client.chat.completions.create(
-            model=self.model, messages=messages, temperature=self.temperature)
+            model=self.model, messages=messages, temperature=self.temperature, max_tokens=MAX_OUTPUT_TOKENS)
         return (resp.choices[0].message.content or "").strip()
 
     # ---- Stub ---------------------------------------------------------------

@@ -1,0 +1,27 @@
+# p9_exactness_enron on the generated corpus (one corpus per seed). Separate file so that paired
+# comparisons never cross corpora.
+name: p9_exactness
+experiment: revocation
+seeds: 5
+base:
+  embedder: all-MiniLM-L6-v2
+  reranker: cross-encoder/ms-marco-MiniLM-L-6-v2
+  corpus: synthetic_v3@seed
+  sync: periodic:86400
+  events: 40
+  warm_restricted: 2
+  probe_retained: true
+  probe_readonly: true
+  probe_unseen: true
+  live_refill: true
+  probe_paraphrase: file
+  probe_times: [0, 3600, 86400]
+  llm_backend: ollama
+  llm_model: llama3.1:8b
+  summarizer: llm
+grid:
+  preset: [baseline, authz_prefilter, epoch, flush, full_user, rederive]
+  revocation_type: [single_doc, role]
+extra_cells:
+  - {world: never_granted, revocation_type: single_doc, preset: full_user, never_granted: true}
+  - {world: never_granted, revocation_type: role, preset: full_user, never_granted: true}

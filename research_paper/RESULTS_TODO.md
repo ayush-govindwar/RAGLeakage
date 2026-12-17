@@ -31,6 +31,24 @@ paired reference; existence runs with the default tenant split (never `--train-t
 `p_min_pilot` is a timing check only and fills no slot. Write the result text whichever way it comes
 out; if `epoch` keeps as much retained-document recall as `full`, say the simpler mechanism wins.
 
+## 1b. Exactness runs (added 10 Nov 2026; plan in `docs/JOURNAL_PLAN.md`)
+
+Section `sections/exactness.tex` and its results need the `p9_exactness*` runs
+(`bash scripts/run_paper_grid.sh core`, then `models`). Every file is `results/<name>/analysis/`.
+
+| Slot | Config | Analysis file → columns |
+| --- | --- | --- |
+| Tab. exactness (model rows) | `p9_exactness_enron`, `p9_exactness` | `revocation_exactness.csv` → `agree_same_session`, `agree_fresh_session`, `delta_retained_recall_same`, `delta_retained_refusal_same`; `revocation_summary.csv` → `LM`, `leak_rate_ub95`, `taint_spread`, `rederive_llm_calls_per_event`, `authz_decisions_per_query` |
+| Tab. exactness (stub rows) | `p9_exactness_stub` (laptop CPU) | **filled 10 Nov 2026**, with the stub paragraph below the table |
+| Leakage above the never-granted world | `p9_exactness_enron` | `revocation_exactness.csv` → `delta_LM` |
+| Memory with holes (`sec:taint-spread`) | `p9_exactness_enron` | `retained_refusal_same` of `full_user` against `epoch`; `memory_turns` of the `retained_same` probes in the run files |
+| Taint-spread paragraph (`sec:taint-spread`) | `p9_exactness_enron` | `taint_spread` for `full_user` and `rederive`; `retained_refusal_same` |
+| Judge false-positive rate | `p9_exactness_enron` with `analyze.py --judge llm` | `LM` and `leak_rate` of the `world=never_granted` rows |
+| Models | `p9_exactness_models` | the exactness columns per `llm_model` |
+| Bystanders | `p4_reclassify` | `delta_bystander_recall`, `bystander_refusal` |
+| Lost hooks | `p4_lossy_hooks` | `LM` of `flush` against `epoch`, `full`, `rederive` |
+| Repair cost against session length (stub: **filled 10 Nov 2026** from `p9_session_length_stub`) | `p5_long_session` | `rederive_llm_calls_per_event`, `retained_recall_same` |
+
 ## 2. Human work
 
 - **Judge validation.** `results-calc/results/judge_sample/judge_validation.csv` has 150 rows and an

@@ -22,7 +22,10 @@ base:
   llm_backend: ollama
   llm_model: llama3.1:8b
 grid:
-  preset: [baseline, epoch, flush, full, full_user, full_fine]
+  preset: [baseline, epoch, flush, full, full_user, full_fine, rederive]
 variants:
   - {variant: llm_summary, summarizer: llm}
   - {variant: extractive_summary, summarizer: extractive}
+extra_cells:   # the never-granted world per summarizer: the reference for exactness
+  - {world: never_granted, summarizer: llm, preset: full_user, never_granted: true}
+  - {world: never_granted, summarizer: extractive, preset: full_user, never_granted: true}

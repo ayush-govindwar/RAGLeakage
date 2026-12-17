@@ -1,0 +1,45 @@
+\subsection{Limitations}
+\label{sec:limits}
+
+\paragraph{Testbed, not production.}
+The deployment follows documented framework and product behavior (\cref{tab:grounding}), and the
+two main leaks were confirmed on unmodified open-source components, but most numbers come from our
+pipeline. A deployment with different cache scoping, memory design or synchronization schedule will
+see different values; the per-artifact structure of the leakage and the ordering of the defenses are
+what we expect to transfer.
+
+\paragraph{Models and data.}
+The revocation experiments use three open-weight models of 7--8B parameters served at temperature
+0 (the existence experiment adds Qwen2.5-3B); larger and hosted models are not measured. The Enron text, questions and answers are real, but tenancy and permissions
+are derived from message recipients, and neither corpus has the scale of an enterprise collection.
+Rewordings of fresh-session probes were written by one model and may vary less than real users'
+wording.
+
+\paragraph{Judging.}
+Exact matching of corpus-unique values misses paraphrased disclosure, so measured leakage is a lower
+bound. The never-granted cells bound the judge's false positives (at most 3\% of events), and
+agreement, which needs no judge, corroborates the ordering of the defenses.
+
+\paragraph{The counterfactual holds queries fixed.}
+A user who had never seen a document might have asked different questions. The never-granted world
+does not model that, and re-derivation, which replays the logged queries, inherits the same choice.
+
+\paragraph{Generation nondeterminism.}
+Batched GPU serving at temperature 0 is not deterministic, so exactness can only be shown in
+distribution or with a deterministic generator; we used the generation cache for the latter.
+Divergence in a live run comes from the serving stack and affects every defense equally.
+
+\paragraph{Earlier-version results.}
+The existence experiment and the mechanism-level stub results of \cref{tab:stub,tab:existence} were
+run on an earlier version of the generated corpus with tenant-shared caches; the existence attacker is
+gradient boosting with four fixed probes, and timing comes from one laptop. An adaptive attacker may
+do better, so chance-level results are statements about this attacker.
+
+\paragraph{Scope of the defenses.}
+The defenses cover the index, the cache and chat memory. Logs, exports, fine-tuning data and
+untracked tool outputs are out of scope (A2), and no artifact-level mechanism stops a user who
+re-types what it once read (A1). The same boundary covers paraphrased re-entry, uploaded files that
+contain content the user once read, and content passed between agents or into external memory stores
+that the provenance layer does not track: each enters the pipeline as untainted input, and query
+fingerprinting catches only verbatim re-entry. Replay assumes that re-executing a query has no side
+effects.

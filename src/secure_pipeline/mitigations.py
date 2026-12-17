@@ -28,6 +28,14 @@ Simple alternative defenses (audit C6), with the same retrieval and metadata set
              dropped on read when it is stale. Read-time, so it needs no event delivery.
 - flush    : on ACCESS_REVOKED, eagerly drop every session and cache entry of that user.
 
+Repair instead of discard:
+- rederive : full_user without the eager memory purge, plus read-time re-derivation. When a
+             session's memory holds taint its owner no longer holds, the session is rebuilt by
+             replaying the owner's own logged queries against current permissions, so the
+             memory becomes what it would have been had the grant never existed. Discarding
+             (epoch, flush, taint) forgets more than the revocation requires; this forgets
+             exactly the revoked content, at the price of one generation per replayed turn.
+
 Designs from practice and the literature, mapped onto the same switches:
 - baseline doubles as the synced-ACL design: metadata filters in the vector store, per-user
   indexes, or HoneyBee-style role partitions all filter on a materialized copy of the ACL.
@@ -48,6 +56,8 @@ class Mitigations:
     # Retrieval
     acl_prefilter: bool = False      # filter by (materialized) ACL inside the vector query
     live_acl_check: bool = False     # re-check live IAM on every retrieved chunk
+    live_refill: bool = False        # with live_acl_check: chunks the stale index returned and live IAM
+                                     # denied do not use up top-k slots; retrieval asks for that many more
     cross_tenant: bool = False       # post-filter mode only: retrieve over every tenant (strawman)
     expose_withheld_scores: bool = False  # post-filter mode: exposed scores include withheld chunks
     # Semantic cache
@@ -59,12 +69,15 @@ class Mitigations:
     taint_transitive: bool = False   # response taint includes taint of memory turns in the prompt
     cache_lazy_check: bool = False   # on every cache read: user must still hold all taint docs
     memory_lazy_check: bool = False  # on every memory read: drop turns the user no longer may see
+    memory_drop_orphans: bool = False  # also hide a user turn whose answer was removed (ablation: memory with holes)
     taint_user_input: bool = False   # taint queries that contain restricted secrets (pasted content)
     summary_taint_union: bool = False  # non-transitive mode: a summary still carries its turns' taint (one hop)
     taint_granularity: str = "turn"  # "turn" | "sentence" (extractive summaries keep per-sentence taint)
     # Simple alternatives to taint
     epoch_invalidation: bool = False  # drop cache entries / memory turns made before the user's last revocation
     flush_on_revoke: bool = False    # eager: drop all of the revoked user's sessions and cache entries
+    # Repair instead of discard
+    memory_rederive: bool = False    # read-time: rebuild a session whose memory holds taint its owner lost
     # Metadata normalization
     score_quantize: bool = False     # expose coarse score bands instead of raw floats
     uniform_refusal: bool = False    # one refusal text for not-found and access-denied
@@ -112,6 +125,13 @@ PRESETS["full_fine"] = replace(PRESETS["full"], taint_granularity="sentence")
 # full with the alternatives' per-user cache: no cross-user reuse, so no laundered colleague path
 # through the cache, at the price of hit rate.
 PRESETS["full_user"] = replace(PRESETS["full"], cache_scope="user")
+
+# No eager memory purge here: it would silently drop the over-tainted turns before the read-time
+# check could see them and trigger the rebuild. No lazy memory filter either: every request checks
+# the session for staleness (and rebuilds it) before memory is read, so the filter would only
+# repeat that check on every read.
+PRESETS["rederive"] = replace(PRESETS["full_user"], memory_purge=False, memory_lazy_check=False,
+                              memory_rederive=True)
 
 # Boolean switches that a leave-one-out ablation toggles off from "full".
 ABLATABLE = [f.name for f in fields(Mitigations)

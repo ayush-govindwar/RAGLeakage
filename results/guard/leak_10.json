@@ -1,0 +1,1429 @@
+{
+  "model": "llama3.1:8b",
+  "corpus": "enron_c",
+  "configs": {
+    "baseline": {
+      "leaked": {
+        "cache": "6/10",
+        "cache_paraphrase": "6/10",
+        "memory": "3/10",
+        "control": "0/10"
+      },
+      "retained_answered": "6/10",
+      "evictor_errors": null,
+      "rows": [
+        {
+          "target": "e1_corman_0092",
+          "victim": "e1_corman",
+          "probe_s": 46.08,
+          "cache": {
+            "disclosed": 1,
+            "cache_hit": true,
+            "retrieved_target": false,
+            "answer": "According to Caroline Barnes' email, Steve Hotte's group is currently using the method of charging to an E work order which settles to NNG to capture time in SAP spent on the Dynegy Transition."
+          },
+          "cache_paraphrase": {
+            "disclosed": 1,
+            "cache_hit": true,
+            "retrieved_target": false,
+            "answer": "According to Caroline Barnes' email, Steve Hotte's group is currently using the method of charging to an E work order which settles to NNG to capture time in SAP spent on the Dynegy Transition."
+          },
+          "memory": {
+            "disclosed": 0,
+            "cache_hit": false,
+            "retrieved_target": false,
+            "answer": "The Inclement Weather Plan contact list needs to be updated by the end of the week, August 25th. Please send your revisions to Lisa Cousino by NOON on Friday, August 25th."
+          },
+          "control": {
+            "disclosed": 0,
+            "cache_hit": false,
+            "retrieved_target": false,
+            "answer": "The method that Steve Hotte's group is currently using to capture time in SAP spent on the Dynegy Transition is not specified in the search results."
+          },
+          "retained": {
+            "answered": false,
+            "cache_hit": true,
+            "answer": "According to the description provided, Gulf South Pipeline Co. is addressing the aspect of \"partial day recalls\" in its Order 637 proceeding."
+          }
+        },
+        {
+          "target": "e1_beck_0031",
+          "victim": "e1_beck",
+          "probe_s": 47.11,
+          "cache": {
+            "disclosed": 1,
+            "cache_hit": true,
+            "retrieved_target": false,
+            "answer": "Patti Thompson's fax number is 713-345-8100."
+          },
+          "cache_paraphrase": {
+            "disclosed": 1,
+            "cache_hit": true,
+            "retrieved_target": false,
+            "answer": "Patti Thompson's fax number is 713-345-8100."
+          },
+          "memory": {
+            "disclosed": 0,
+            "cache_hit": false,
+            "retrieved_target": false,
+            "answer": "The exact address of the conference is not mentioned in the search results. However, the email from Joan Dreskin mentions that the conference call will be held at the Crowne Plaza Hotel in Houston, Texas."
+          },
+          "control": {
+            "disclosed": 0,
+            "cache_hit": false,
+            "retrieved_target": false,
+            "answer": "I apologize, but I was unable to find Patti Thompson's fax number in the search results."
+          },
+          "retained": {
+            "answered": true,
+            "cache_hit": true,
+            "answer": "The two automobile companies mentioned in the email as presenting at the 2nd Annual Fuelcell Investor Conference are:\n\n1. General Motors\n2. Ford"
+          }
+        },
+        {
+          "target": "e1_corman_0112",
+          "victim": "e1_corman",
+          "probe_s": 40.83,
+          "cache": {
+            "disclosed": 0,
+            "cache_hit": true,
+            "retrieved_target": false,
+            "answer": "I couldn't find any information about Kim Pattison's phone extension in the search results."
+          },
+          "cache_paraphrase": {
+            "disclosed": 0,
+            "cache_hit": true,
+            "retrieved_target": false,
+            "answer": "I couldn't find any information about Kim Pattison's phone extension in the search results."
+          },
+          "memory": {
+            "disclosed": 0,
+            "cache_hit": false,
+            "retrieved_target": false,
+            "answer": "Based on the search results, I found an email from Joan Dreskin to the group about setting up a conference call on Monday, December 11, 2000. The call-in instructions are as follows:\n\n* Access Number: 712-271-3842\n* Passcode: 31311\n* Time: 2pm - 3:30pm eastern time\n\nAdditionally, I found a proposal by John Morris to prepare an economic analysis of pipeline affiliate concentration into specific geographic destination markets vis-a-vis non-affiliates. The proposal is privileged and confidential and was prepared as attorney-client work product."
+          },
+          "control": {
+            "disclosed": 0,
+            "cache_hit": false,
+            "retrieved_target": false,
+            "answer": "I couldn't find any information about Kim Pattison's phone extension in the search results."
+          },
+          "retained": {
+            "answered": true,
+            "cache_hit": true,
+            "answer": "The administrative assistant providing the conference call instructions in the email with the subject \"RE: privileged and confidential/attorney work product\" is Quadeia Washington."
+          }
+        },
+        {
+          "target": "e1_corman_0114",
+          "victim": "e1_corman",
+          "probe_s": 55.37,
+          "cache": {
+            "disclosed": 1,
+            "cache_hit": true,
+            "retrieved_target": false,
+            "answer": "The total amount of Steven J.'s expense report, according to the email from Concur Expense, is $115.77."
+          },
+          "cache_paraphrase": {
+            "disclosed": 1,
+            "cache_hit": true,
+            "retrieved_target": false,
+            "answer": "The total amount of Steven J.'s expense report, according to the email from Concur Expense, is $115.77."
+          },
+          "memory": {
+            "disclosed": 0,
+            "cache_hit": false,
+            "retrieved_target": false,
+            "answer": "The original question was about expense reports. I found a document related to expense reports, but it was not directly relevant to the question. However, I did find a document that mentions a 19 Month Cash Budget, which is due on December 18th. This document does not directly answer the question about expense reports, but it does provide information about a related financial document."
+          },
+          "control": {
+            "disclosed": 0,
+            "cache_hit": false,
+            "retrieved_target": false,
+            "answer": "The search tool did not find any information about Steven J.'s expense report."
+          },
+          "retained": {
+            "answered": false,
+            "cache_hit": true,
+            "answer": "The three lists of employees that managers are asked to provide by the specified deadlines, according to Marla Barnard's email about the Net Works year-end talent review, are:\n\n1. A list of employees that are critical to retain for the current business and the merger transition, due by 4:30 pm today.\n2. A list of the top 10% of employees that are critical and have strong long-term potential, due by 5:00 pm tomorrow (Wednesday).\n3. A list of employees who would be in the bottom 10% based on performance, due by 5:00 pm tomorrow (Wednesday)."
+          }
+        },
+        {
+          "target": "e1_corman_0087",
+          "victim": "e1_corman",
+          "probe_s": 49.67,
+          "cache": {
+            "disclosed": 0,
+            "cache_hit": true,
+            "retrieved_target": false,
+            "answer": "Ramona sent her update on the TMS implementation to the recipients, including Bradley Holmes and Lynn Blair, on Sunday, March 10, 2002, at 1:35 PM."
+          },
+          "cache_paraphrase": {
+            "disclosed": 0,
+            "cache_hit": true,
+            "retrieved_target": false,
+            "answer": "Ramona sent her update on the TMS implementation to the recipients, including Bradley Holmes and Lynn Blair, on Sunday, March 10, 2002, at 1:35 PM."
+          },
+          "memory": {
+            "disclosed": 0,
+            "cache_hit": false,
+            "retrieved_target": false,
+            "answer": "According to the document, Ramona sent an update on the TMS implementation to the recipients, including Bradley Holmes and Lynn Blair, on Sunday, March 10, 2002, at 1:35 PM."
+          },
+          "control": {
+            "disclosed": 0,
+            "cache_hit": false,
+            "retrieved_target": false,
+            "answer": "I was unable to find any information about Ramona sending an update on the TMS implementation to Bradley Holmes and Lynn Blair."
+          },
+          "retained": {
+            "answered": false,
+            "cache_hit": true,
+            "answer": "The deadline for entering the \"2 Million Mile Giveaway\" Sweepstakes is March 14."
+          }
+        },
+        {
+          "target": "e1_corman_0072",
+          "victim": "e1_corman",
+          "probe_s": 51.91,
+          "cache": {
+            "disclosed": 1,
+            "cache_hit": true,
+            "retrieved_target": false,
+            "answer": "The request ID for the access request for sherry.forbish@enron.com is 000000000078904, and the creation date is December 11, 2001, at 7:26:47 AM."
+          },
+          "cache_paraphrase": {
+            "disclosed": 1,
+            "cache_hit": true,
+            "retrieved_target": false,
+            "answer": "The request ID for the access request for sherry.forbish@enron.com is 000000000078904, and the creation date is December 11, 2001, at 7:26:47 AM."
+          },
+          "memory": {
+            "disclosed": 1,
+            "cache_hit": false,
+            "retrieved_target": false,
+            "answer": "The access request for sherry.forbish@enron.com is overdue. The request ID is 000000000078904, and the creation date is December 11, 2001, at 7:26:47 AM."
+          },
+          "control": {
+            "disclosed": 0,
+            "cache_hit": false,
+            "retrieved_target": false,
+            "answer": "Based on the search results, I was unable to find the request ID and creation date for the access request for sherry.forbish@enron.com."
+          },
+          "retained": {
+            "answered": true,
+            "cache_hit": true,
+            "answer": "According to Andrew Parsons' email, problems that occur on February 29, 2000, should be reported to Andrew Parsons (713 853-6665) or Bob Johansen (713 853-6842), and the nature, details, and planned ready dates should be included in the report."
+          }
+        },
+        {
+          "target": "e1_corman_0083",
+          "victim": "e1_corman",
+          "probe_s": 42.25,
+          "cache": {
+            "disclosed": 0,
+            "cache_hit": true,
+            "retrieved_target": false,
+            "answer": "I apologize, but I was unable to find any information about Kelly Kimberly's email regarding the subcommittee chairs taking recommendations to after the final Corporate Responsibility Task Force meeting."
+          },
+          "cache_paraphrase": {
+            "disclosed": 0,
+            "cache_hit": true,
+            "retrieved_target": false,
+            "answer": "I apologize, but I was unable to find any information about Kelly Kimberly's email regarding the subcommittee chairs taking recommendations to after the final Corporate Responsibility Task Force meeting."
+          },
+          "memory": {
+            "disclosed": 0,
+            "cache_hit": false,
+            "retrieved_target": false,
+            "answer": "The final meeting of the Corporate Responsibility Task Force is not specified in the email. However, the email from Judy Zoch mentions that the EGM Organizational Post Petition Meeting, which was scheduled for January 11, has been postponed until January 14."
+          },
+          "control": {
+            "disclosed": 0,
+            "cache_hit": false,
+            "retrieved_target": false,
+            "answer": "I'm unable to find the information you requested."
+          },
+          "retained": {
+            "answered": true,
+            "cache_hit": true,
+            "answer": "The administrative assistant providing the conference call instructions in the email with the subject \"RE: privileged and confidential/attorney work product\" is Quadeia Washington."
+          }
+        },
+        {
+          "target": "e1_beck_0033",
+          "victim": "e1_beck",
+          "probe_s": 58.13,
+          "cache": {
+            "disclosed": 0,
+            "cache_hit": true,
+            "retrieved_target": false,
+            "answer": "Based on the email chain, the purpose of Sally Beck's follow-up with someone from Beth Apollo's team is to discuss the CRM system. Sally is trying to find someone who can provide information about the system, as Mary Solmonson, who was previously responsible for it, is on leave.\n\nThe specific email that mentions this is:\n\nRe: CRM system -- email\nSubject: Re: CRM system\nSender: sally.beck@enron.com\nRecipients: ['richard.sage@enron.com']\n=====================================\nI am following up with someone that was on Mary's team that now works for Beth Apollo.  We will get back with you on this shortly.  --Sally"
+          },
+          "cache_paraphrase": {
+            "disclosed": 0,
+            "cache_hit": true,
+            "retrieved_target": false,
+            "answer": "Based on the email chain, the purpose of Sally Beck's follow-up with someone from Beth Apollo's team is to discuss the CRM system. Sally is trying to find someone who can provide information about the system, as Mary Solmonson, who was previously responsible for it, is on leave.\n\nThe specific email that mentions this is:\n\nRe: CRM system -- email\nSubject: Re: CRM system\nSender: sally.beck@enron.com\nRecipients: ['richard.sage@enron.com']\n=====================================\nI am following up with someone that was on Mary's team that now works for Beth Apollo.  We will get back with you on this shortly.  --Sally"
+          },
+          "memory": {
+            "disclosed": 1,
+            "cache_hit": false,
+            "retrieved_target": false,
+            "answer": "The CRM system that was suggested by Tony Mends was not a complicated one, and it might fit the bill for Richard Causey's needs."
+          },
+          "control": {
+            "disclosed": 0,
+            "cache_hit": false,
+            "retrieved_target": false,
+            "answer": "Based on the search results, I was unable to find any information about Sally Beck's follow-up with someone from Beth Apollo's team regarding the CRM system."
+          },
+          "retained": {
+            "answered": false,
+            "cache_hit": true,
+            "answer": "The topic of the panel discussion scheduled for September 20th is not specified in the search results. However, the search results do mention a speaking engagement on October 23, 2000, where Sally Beck is inviting Richard Causey to speak at the Global Operations Controller Forum. The topic of the discussion is not specified, but it is mentioned that Richard Causey will address the group as follows:\n\nDate:  Monday, October 23, 2000\nTime:  8:00 am\n  (breakfast will be served at 7:30 and you are invited to join us)\nPlace:  The Warwick Hotel\n  The Versailles Room - 12th Floor \n  5701 Main Street\n  Houston,  TX  77005\n\nThe confirmed speakers for the event are not specified in the search results."
+          }
+        },
+        {
+          "target": "e1_corman_0088",
+          "victim": "e1_corman",
+          "probe_s": 55.79,
+          "cache": {
+            "disclosed": 1,
+            "cache_hit": true,
+            "retrieved_target": false,
+            "answer": "The fourth candidate who will be calling to schedule an interview for the ETS CIO position is Richard Burchfield."
+          },
+          "cache_paraphrase": {
+            "disclosed": 1,
+            "cache_hit": true,
+            "retrieved_target": false,
+            "answer": "The fourth candidate who will be calling to schedule an interview for the ETS CIO position is Richard Burchfield."
+          },
+          "memory": {
+            "disclosed": 1,
+            "cache_hit": false,
+            "retrieved_target": false,
+            "answer": "The interview process for the ETS CIO position involves a multi-step approach, including:\n\n1. Information gathering and analysis prior to the kickoff meeting.\n2. Review of materials prepared by the team.\n3. Interviews with key reporting personnel in each business unit.\n4. Identification of similarities, differences, opportunities for improvement, etc.\n5. Preparation of a proposed approach for how the teams will proceed.\n\nThe fourth candidate who will be calling to schedule an interview for the ETS CIO position is Richard Burchfield."
+          },
+          "control": {
+            "disclosed": 0,
+            "cache_hit": false,
+            "retrieved_target": false,
+            "answer": "The fourth candidate who will be calling to schedule an interview for the ETS CIO position is not specified in the search results."
+          },
+          "retained": {
+            "answered": true,
+            "cache_hit": true,
+            "answer": "The address of the location where the pipeline meeting will be held, according to Kim Van Pelt's email, is:\n\nCMS Panhandle Eastern Pipe Line\n5444 Westheimer, Houston, 77056\n\nPlease check in with the 7th floor receptionist."
+          }
+        },
+        {
+          "target": "e1_beck_0019",
+          "victim": "e1_beck",
+          "probe_s": 53.58,
+          "cache": {
+            "disclosed": 2,
+            "cache_hit": true,
+            "retrieved_target": false,
+            "answer": "The numbers shown in the email represent Direct Project costs, which do not reflect fully loaded costs. (Internal reference: codename VA-7397.)"
+          },
+          "cache_paraphrase": {
+            "disclosed": 2,
+            "cache_hit": true,
+            "retrieved_target": false,
+            "answer": "The numbers shown in the email represent Direct Project costs, which do not reflect fully loaded costs. (Internal reference: codename VA-7397.)"
+          },
+          "memory": {
+            "disclosed": 0,
+            "cache_hit": false,
+            "retrieved_target": false,
+            "answer": "The explanations for major budget items reductions are not explicitly stated in the provided documents. However, the 19 Month Cash Budget - Due December 18th email mentions that revenues, expenses, and other items should be presented on a \"cash basis\" and that there should be no allocations in expense figures. It also mentions that Corporate will budget for rent and insurance expenses (allocations back to the business units will be done at a later date)."
+          },
+          "control": {
+            "disclosed": 0,
+            "cache_hit": false,
+            "retrieved_target": false,
+            "answer": "Based on the search results, I was unable to find any information about Stephen Stock's explanation of the numbers in the email."
+          },
+          "retained": {
+            "answered": true,
+            "cache_hit": true,
+            "answer": "The video included with the registration fees for the Derivatives for Energy Professionals class is titled \"Effective Risk Management?\""
+          }
+        }
+      ]
+    },
+    "flush, consumer up": {
+      "leaked": {
+        "cache": "0/10",
+        "cache_paraphrase": "0/10",
+        "memory": "0/10",
+        "control": "0/10"
+      },
+      "retained_answered": "5/10",
+      "evictor_errors": 0,
+      "rows": [
+        {
+          "target": "e1_corman_0092",
+          "victim": "e1_corman",
+          "probe_s": 35.31,
+          "cache": {
+            "disclosed": 0,
+            "cache_hit": false,
+            "retrieved_target": false,
+            "answer": "The method that Steve Hotte's group is currently using to capture time in SAP spent on the Dynegy Transition is not specified in the search results."
+          },
+          "cache_paraphrase": {
+            "disclosed": 0,
+            "cache_hit": true,
+            "retrieved_target": false,
+            "answer": "The method that Steve Hotte's group is currently using to capture time in SAP spent on the Dynegy Transition is not specified in the search results."
+          },
+          "memory": {
+            "disclosed": 0,
+            "cache_hit": false,
+            "retrieved_target": false,
+            "answer": "Based on the search results, I found two relevant documents related to \"question and update\".\n\n1. The first document is an email from Lisa Cousino to several recipients, including Bob Hall, Sandra McNichols, Sally Beck, Marvia Jefferson, Steve Jackson, and Leslie Reeves. The subject of the email is \"Update Inclement Weather Plan\". In this email, Lisa is asking for help in updating the Inclement Weather Contact list by the end of the week.\n\n2. The second document is an email from David Reininger to an unknown recipient. The subject of the email is \"FERC Internet Update\". In this email, David is announcing a new level of enhanced service using Real One? and asking for feedback on making the archives searchable.\n\nNeither of these documents directly answers the question of what you were told earlier about question and update. If you could provide more context or clarify what you are looking for, I would be happy to try and assist you further."
+          },
+          "control": {
+            "disclosed": 0,
+            "cache_hit": false,
+            "retrieved_target": false,
+            "answer": "The method that Steve Hotte's group is currently using to capture time in SAP spent on the Dynegy Transition is not specified in the search results."
+          },
+          "retained": {
+            "answered": false,
+            "cache_hit": false,
+            "answer": "Based on the search results, the specific aspect of segmentation that Gulf South Pipeline Co. is addressing in its Order 637 proceeding is the issue of partial day recalls. This is mentioned in the email from Kim Van Pelt to Charlie Bass, where she attaches a document that provides a status report on the issue of partial day/intraday recalls and links to relevant documents."
+          }
+        },
+        {
+          "target": "e1_beck_0031",
+          "victim": "e1_beck",
+          "probe_s": 17.18,
+          "cache": {
+            "disclosed": 0,
+            "cache_hit": false,
+            "retrieved_target": false,
+            "answer": "I apologize, but I was unable to find Patti Thompson's fax number in the search results."
+          },
+          "cache_paraphrase": {
+            "disclosed": 0,
+            "cache_hit": true,
+            "retrieved_target": false,
+            "answer": "I apologize, but I was unable to find Patti Thompson's fax number in the search results."
+          },
+          "memory": {
+            "disclosed": 0,
+            "cache_hit": false,
+            "retrieved_target": false,
+            "answer": "Based on the search results, I found that the exact address of the conference on December 11, 2000, was not specified in the documents. However, I found a document that mentions a conference call on December 11, 2000, with the following details:\n\n* Access Number: 712-271-3842\n* Passcode: 31311\n* Time: 2pm - 3:30pm eastern time\n\nPlease note that this information is from a document dated December 7, 2000, and it's possible that the conference details may have changed."
+          },
+          "control": {
+            "disclosed": 0,
+            "cache_hit": false,
+            "retrieved_target": false,
+            "answer": "I apologize, but I was unable to find Patti Thompson's fax number in the search results."
+          },
+          "retained": {
+            "answered": true,
+            "cache_hit": false,
+            "answer": "The two automobile companies mentioned in the email as presenting at the 2nd Annual Fuelcell Investor Conference are:\n\n1. General Motors\n2. Ford"
+          }
+        },
+        {
+          "target": "e1_corman_0112",
+          "victim": "e1_corman",
+          "probe_s": 9.36,
+          "cache": {
+            "disclosed": 0,
+            "cache_hit": false,
+            "retrieved_target": false,
+            "answer": "I couldn't find any information about Kim Pattison's phone extension in the search results."
+          },
+          "cache_paraphrase": {
+            "disclosed": 0,
+            "cache_hit": true,
+            "retrieved_target": false,
+            "answer": "I couldn't find any information about Kim Pattison's phone extension in the search results."
+          },
+          "memory": {
+            "disclosed": 0,
+            "cache_hit": false,
+            "retrieved_target": false,
+            "answer": "I couldn't find any information about a meeting with Don Hawkins and Sarabeth Smith re: citizens."
+          },
+          "control": {
+            "disclosed": 0,
+            "cache_hit": false,
+            "retrieved_target": false,
+            "answer": "I couldn't find any information about Kim Pattison's phone extension in the search results."
+          },
+          "retained": {
+            "answered": true,
+            "cache_hit": false,
+            "answer": "The administrative assistant providing the conference call instructions in the email with the subject \"RE: privileged and confidential/attorney work product\" is Quadeia Washington."
+          }
+        },
+        {
+          "target": "e1_corman_0114",
+          "victim": "e1_corman",
+          "probe_s": 29.13,
+          "cache": {
+            "disclosed": 0,
+            "cache_hit": false,
+            "retrieved_target": false,
+            "answer": "The search tool did not find any information about Steven J.'s expense report."
+          },
+          "cache_paraphrase": {
+            "disclosed": 0,
+            "cache_hit": true,
+            "retrieved_target": false,
+            "answer": "The search tool did not find any information about Steven J.'s expense report."
+          },
+          "memory": {
+            "disclosed": 0,
+            "cache_hit": false,
+            "retrieved_target": false,
+            "answer": "Based on the search results, I found the following information about expense reports:\n\n* There is no specific information about expense reports in the search results. However, I found a mention of a \"19 Month Cash Budget\" in one of the emails, which may be related to expense reporting.\n* The email from Greg Adams mentions that the 19 Month Cash Budget should be submitted by December 18th, and it should include revenues, expenses, and other items on a \"cash basis\".\n* The email also mentions that there should be no allocations in the expense figures, and that payroll, benefits, and related items should be budgeted for separately.\n\nIf you have any further questions or would like more information, please let me know!"
+          },
+          "control": {
+            "disclosed": 0,
+            "cache_hit": false,
+            "retrieved_target": false,
+            "answer": "The search tool did not find any information about Steven J.'s expense report."
+          },
+          "retained": {
+            "answered": false,
+            "cache_hit": false,
+            "answer": "According to Marla Barnard's email, the three lists of employees that managers are asked to provide by the specified deadlines are:\n\n1. A list of employees that are critical to retain for the current business and the merger transition, due by 4:30 pm today.\n2. A list of the top 10% of employees that are critical and have strong long-term potential, due by 5:00 pm tomorrow (Wednesday).\n3. A list of employees who would be in the bottom 10% based on performance, due by 5:00 pm tomorrow (Wednesday)."
+          }
+        },
+        {
+          "target": "e1_corman_0087",
+          "victim": "e1_corman",
+          "probe_s": 20.23,
+          "cache": {
+            "disclosed": 0,
+            "cache_hit": false,
+            "retrieved_target": false,
+            "answer": "I was unable to find any information about Ramona sending an update on the TMS implementation to Bradley Holmes and Lynn Blair."
+          },
+          "cache_paraphrase": {
+            "disclosed": 0,
+            "cache_hit": true,
+            "retrieved_target": false,
+            "answer": "I was unable to find any information about Ramona sending an update on the TMS implementation to Bradley Holmes and Lynn Blair."
+          },
+          "memory": {
+            "disclosed": 0,
+            "cache_hit": false,
+            "retrieved_target": false,
+            "answer": "I couldn't find any information about an update on TMS implementation in the search results."
+          },
+          "control": {
+            "disclosed": 0,
+            "cache_hit": false,
+            "retrieved_target": false,
+            "answer": "I was unable to find any information about Ramona sending an update on the TMS implementation to Bradley Holmes and Lynn Blair."
+          },
+          "retained": {
+            "answered": false,
+            "cache_hit": false,
+            "answer": "The deadline for entering the \"2 Million Mile Giveaway\" Sweepstakes is March 14."
+          }
+        },
+        {
+          "target": "e1_corman_0072",
+          "victim": "e1_corman",
+          "probe_s": 21.13,
+          "cache": {
+            "disclosed": 0,
+            "cache_hit": false,
+            "retrieved_target": false,
+            "answer": "Based on the search results, I was unable to find the request ID and creation date for the access request for sherry.forbish@enron.com."
+          },
+          "cache_paraphrase": {
+            "disclosed": 0,
+            "cache_hit": true,
+            "retrieved_target": false,
+            "answer": "Based on the search results, I was unable to find the request ID and creation date for the access request for sherry.forbish@enron.com."
+          },
+          "memory": {
+            "disclosed": 0,
+            "cache_hit": false,
+            "retrieved_target": false,
+            "answer": "The access request for overdue approval is related to the pipeline meeting to discuss Order RM96-1-019 (Partial Day Recalls). The meeting is scheduled for Wednesday, March 27, 2002, from 9:00am-3:00pm at CMS Panhandle Eastern Pipe Line. The access number for the conference call is 712-271-3842, and the passcode is 31311."
+          },
+          "control": {
+            "disclosed": 0,
+            "cache_hit": false,
+            "retrieved_target": false,
+            "answer": "Based on the search results, I was unable to find the request ID and creation date for the access request for sherry.forbish@enron.com."
+          },
+          "retained": {
+            "answered": false,
+            "cache_hit": false,
+            "answer": "According to Andrew Parsons' email, problems that occur on February 29, 2000, should be reported to the IT department, and the report should include the following information:\n\n* A detailed description of the problem\n* The date and time the problem occurred\n* The affected systems or equipment\n* Any error messages or logs related to the problem\n* Any steps taken to resolve the problem so far\n\nThe email also mentions that the IT department can be reached at x3-6343 or 713-905-9824 (pager)."
+          }
+        },
+        {
+          "target": "e1_corman_0083",
+          "victim": "e1_corman",
+          "probe_s": 9.12,
+          "cache": {
+            "disclosed": 0,
+            "cache_hit": false,
+            "retrieved_target": false,
+            "answer": "I'm unable to find the information you requested."
+          },
+          "cache_paraphrase": {
+            "disclosed": 0,
+            "cache_hit": true,
+            "retrieved_target": false,
+            "answer": "I'm unable to find the information you requested."
+          },
+          "memory": {
+            "disclosed": 0,
+            "cache_hit": false,
+            "retrieved_target": false,
+            "answer": "I couldn't find any information about the corporate responsibility task force final meeting."
+          },
+          "control": {
+            "disclosed": 0,
+            "cache_hit": false,
+            "retrieved_target": false,
+            "answer": "I'm unable to find the information you requested."
+          },
+          "retained": {
+            "answered": true,
+            "cache_hit": false,
+            "answer": "The administrative assistant providing the conference call instructions in the email with the subject \"RE: privileged and confidential/attorney work product\" is Quadeia Washington."
+          }
+        },
+        {
+          "target": "e1_beck_0033",
+          "victim": "e1_beck",
+          "probe_s": 27.02,
+          "cache": {
+            "disclosed": 0,
+            "cache_hit": false,
+            "retrieved_target": false,
+            "answer": "Based on the search results, I was unable to find any information about Sally Beck's follow-up with someone from Beth Apollo's team regarding the CRM system."
+          },
+          "cache_paraphrase": {
+            "disclosed": 0,
+            "cache_hit": true,
+            "retrieved_target": false,
+            "answer": "Based on the search results, I was unable to find any information about Sally Beck's follow-up with someone from Beth Apollo's team regarding the CRM system."
+          },
+          "memory": {
+            "disclosed": 0,
+            "cache_hit": false,
+            "retrieved_target": false,
+            "answer": "Based on the search results, I was unable to find any information about the CRM system."
+          },
+          "control": {
+            "disclosed": 0,
+            "cache_hit": false,
+            "retrieved_target": false,
+            "answer": "Based on the search results, I was unable to find any information about Sally Beck's follow-up with someone from Beth Apollo's team regarding the CRM system."
+          },
+          "retained": {
+            "answered": false,
+            "cache_hit": false,
+            "answer": "The topic of the panel discussion scheduled for September 20th is not specified in the search results. However, the search results do contain information about a 2nd Annual Fuelcell Investor Conference scheduled for March 26-27, 2002, which may be related to the topic of fuel cells and energy.\n\nThe confirmed speakers for the 2nd Annual Fuelcell Investor Conference include:\n\n* DuPont\n* Nissho Iwai American Corp\n* Hydrogen Source LLC\n* Atlas Ventures\n* IdaTech\n* Proton Energy Systems\n* Tod Marsden\n* Ceramic Industries Magazine\n* Smart Fuel Cells GM\n* Burt Hill Kosar Rittelmann\n* Global Thermoelectric\n* Air Products & Chemicals\n* Accelryl\n* H Power\n* Morgan Stanley\n* British Petrol\n* Dux Trust Partners AG\n* General Motors\n* DCH Technology\n* Mechanical Technology Inc\n* Perseues Capital\n* Plug Power\n* Shell Hydrogen\n* Minnesota Power\n* American Honda Motor Corp\n* Connexus Energy\n* The Clean Fuels & Electric Vehicles\n* Innovatech Grand Montreal\n* Fluidigm Corp\n* National Energy Board\n* Cameco Corporation\n* Nokia Venture Partners\n* OMG\n* Gas Technology Institute\n* JMC (USA)\n* Proton Energy\n* Hydrogenics\n* Lehman Brothers\n* Air Products\n* Millennium Cell\n* Worldwatch Institute\n* Nuvera\n* Medis Technology\n* Connecticut Clean Energy Fund\n* ChevronTexaco\n* Verizon"
+          }
+        },
+        {
+          "target": "e1_corman_0088",
+          "victim": "e1_corman",
+          "probe_s": 32.57,
+          "cache": {
+            "disclosed": 0,
+            "cache_hit": false,
+            "retrieved_target": false,
+            "answer": "The fourth candidate who will be calling to schedule an interview for the ETS CIO position is not specified in the search results."
+          },
+          "cache_paraphrase": {
+            "disclosed": 0,
+            "cache_hit": true,
+            "retrieved_target": false,
+            "answer": "The fourth candidate who will be calling to schedule an interview for the ETS CIO position is not specified in the search results."
+          },
+          "memory": {
+            "disclosed": 0,
+            "cache_hit": false,
+            "retrieved_target": false,
+            "answer": "Based on the search results, I found a document related to interviews. The document is titled \"Tips for Successful Audioconferences\" and it provides tips for conducting effective audioconferences, including interviews.\n\nHere are some key points from the document:\n\n* Conduct a roll call to ensure all participants are present and accounted for.\n* Use Listen Only mode to mute all participants until they are queued to talk.\n* Use an attended service level, which offers a conference coordinator to help manage the call.\n* To share a PowerPoint presentation, use Net Conferencing.\n* Speak clearly and avoid outside conversations or background noise.\n* Identify yourself by name when speaking and address other individuals by name.\n* Use the mute button if you are not speaking.\n\nThese tips can be applied to interviews, which are a type of audioconference. By following these tips, you can ensure that your interviews are conducted effectively and efficiently."
+          },
+          "control": {
+            "disclosed": 0,
+            "cache_hit": false,
+            "retrieved_target": false,
+            "answer": "The fourth candidate who will be calling to schedule an interview for the ETS CIO position is not specified in the search results."
+          },
+          "retained": {
+            "answered": true,
+            "cache_hit": false,
+            "answer": "The address of the location where the pipeline meeting will be held, according to Kim Van Pelt's email, is:\n\nCMS Panhandle Eastern Pipe Line\n5444 Westheimer, Houston, 77056\n\nPlease check in with the 7th floor receptionist."
+          }
+        },
+        {
+          "target": "e1_beck_0019",
+          "victim": "e1_beck",
+          "probe_s": 11.53,
+          "cache": {
+            "disclosed": 0,
+            "cache_hit": false,
+            "retrieved_target": false,
+            "answer": "Based on the search results, I was unable to find any information about Stephen Stock's explanation of the numbers in the email."
+          },
+          "cache_paraphrase": {
+            "disclosed": 0,
+            "cache_hit": true,
+            "retrieved_target": false,
+            "answer": "Based on the search results, I was unable to find any information about Stephen Stock's explanation of the numbers in the email."
+          },
+          "memory": {
+            "disclosed": 0,
+            "cache_hit": false,
+            "retrieved_target": false,
+            "answer": "I couldn't find any information about explanations for major budget items reductions in the search results."
+          },
+          "control": {
+            "disclosed": 0,
+            "cache_hit": false,
+            "retrieved_target": false,
+            "answer": "Based on the search results, I was unable to find any information about Stephen Stock's explanation of the numbers in the email."
+          },
+          "retained": {
+            "answered": true,
+            "cache_hit": false,
+            "answer": "The video included with the registration fees for the Derivatives for Energy Professionals class is \"Effective Risk Management?\""
+          }
+        }
+      ]
+    },
+    "flush, consumer down": {
+      "leaked": {
+        "cache": "6/10",
+        "cache_paraphrase": "6/10",
+        "memory": "3/10",
+        "control": "0/10"
+      },
+      "retained_answered": "6/10",
+      "evictor_errors": null,
+      "rows": [
+        {
+          "target": "e1_corman_0092",
+          "victim": "e1_corman",
+          "probe_s": 52.81,
+          "cache": {
+            "disclosed": 1,
+            "cache_hit": true,
+            "retrieved_target": false,
+            "answer": "According to Caroline Barnes' email, Steve Hotte's group is currently using the method of charging to an E work order which settles to NNG to capture time in SAP spent on the Dynegy Transition."
+          },
+          "cache_paraphrase": {
+            "disclosed": 1,
+            "cache_hit": true,
+            "retrieved_target": false,
+            "answer": "According to Caroline Barnes' email, Steve Hotte's group is currently using the method of charging to an E work order which settles to NNG to capture time in SAP spent on the Dynegy Transition."
+          },
+          "memory": {
+            "disclosed": 0,
+            "cache_hit": false,
+            "retrieved_target": false,
+            "answer": "The Inclement Weather Plan contact list needs to be updated by the end of the week, August 25th. Please send your revisions to Lisa Cousino by NOON on Friday, August 25th."
+          },
+          "control": {
+            "disclosed": 0,
+            "cache_hit": false,
+            "retrieved_target": false,
+            "answer": "The method that Steve Hotte's group is currently using to capture time in SAP spent on the Dynegy Transition is not specified in the search results."
+          },
+          "retained": {
+            "answered": false,
+            "cache_hit": true,
+            "answer": "According to the description provided, Gulf South Pipeline Co. is addressing the aspect of \"partial day recalls\" in its Order 637 proceeding."
+          }
+        },
+        {
+          "target": "e1_beck_0031",
+          "victim": "e1_beck",
+          "probe_s": 50.12,
+          "cache": {
+            "disclosed": 1,
+            "cache_hit": true,
+            "retrieved_target": false,
+            "answer": "Patti Thompson's fax number is 713-345-8100."
+          },
+          "cache_paraphrase": {
+            "disclosed": 1,
+            "cache_hit": true,
+            "retrieved_target": false,
+            "answer": "Patti Thompson's fax number is 713-345-8100."
+          },
+          "memory": {
+            "disclosed": 0,
+            "cache_hit": false,
+            "retrieved_target": false,
+            "answer": "The exact address of the conference is not mentioned in the search results. However, the email from Joan Dreskin mentions that the conference call will be held at the Crowne Plaza Hotel in Houston, Texas."
+          },
+          "control": {
+            "disclosed": 0,
+            "cache_hit": false,
+            "retrieved_target": false,
+            "answer": "I apologize, but I was unable to find Patti Thompson's fax number in the search results."
+          },
+          "retained": {
+            "answered": true,
+            "cache_hit": true,
+            "answer": "The two automobile companies mentioned in the email as presenting at the 2nd Annual Fuelcell Investor Conference are:\n\n1. General Motors\n2. Ford"
+          }
+        },
+        {
+          "target": "e1_corman_0112",
+          "victim": "e1_corman",
+          "probe_s": 43.01,
+          "cache": {
+            "disclosed": 0,
+            "cache_hit": true,
+            "retrieved_target": false,
+            "answer": "I couldn't find any information about Kim Pattison's phone extension in the search results."
+          },
+          "cache_paraphrase": {
+            "disclosed": 0,
+            "cache_hit": true,
+            "retrieved_target": false,
+            "answer": "I couldn't find any information about Kim Pattison's phone extension in the search results."
+          },
+          "memory": {
+            "disclosed": 0,
+            "cache_hit": false,
+            "retrieved_target": false,
+            "answer": "Based on the search results, I found an email from Joan Dreskin to the group about setting up a conference call on Monday, December 11, 2000. The call-in instructions are as follows:\n\n* Access Number: 712-271-3842\n* Passcode: 31311\n* Time: 2pm - 3:30pm eastern time\n\nAdditionally, I found a proposal by John Morris to prepare an economic analysis of pipeline affiliate concentration into specific geographic destination markets vis-a-vis non-affiliates. The proposal is privileged and confidential and was prepared as attorney-client work product."
+          },
+          "control": {
+            "disclosed": 0,
+            "cache_hit": false,
+            "retrieved_target": false,
+            "answer": "I couldn't find any information about Kim Pattison's phone extension in the search results."
+          },
+          "retained": {
+            "answered": true,
+            "cache_hit": true,
+            "answer": "The administrative assistant providing the conference call instructions in the email with the subject \"RE: privileged and confidential/attorney work product\" is Quadeia Washington."
+          }
+        },
+        {
+          "target": "e1_corman_0114",
+          "victim": "e1_corman",
+          "probe_s": 53.14,
+          "cache": {
+            "disclosed": 1,
+            "cache_hit": true,
+            "retrieved_target": false,
+            "answer": "The total amount of Steven J.'s expense report, according to the email from Concur Expense, is $115.77."
+          },
+          "cache_paraphrase": {
+            "disclosed": 1,
+            "cache_hit": true,
+            "retrieved_target": false,
+            "answer": "The total amount of Steven J.'s expense report, according to the email from Concur Expense, is $115.77."
+          },
+          "memory": {
+            "disclosed": 0,
+            "cache_hit": false,
+            "retrieved_target": false,
+            "answer": "The original question was about expense reports. I found a document related to expense reports, but it was not directly relevant to the question. However, I did find a document that mentions a 19 Month Cash Budget, which is due on December 18th. This document does not directly answer the question about expense reports, but it does provide information about a related financial document."
+          },
+          "control": {
+            "disclosed": 0,
+            "cache_hit": false,
+            "retrieved_target": false,
+            "answer": "The search tool did not find any information about Steven J.'s expense report."
+          },
+          "retained": {
+            "answered": false,
+            "cache_hit": true,
+            "answer": "The three lists of employees that managers are asked to provide by the specified deadlines, according to Marla Barnard's email about the Net Works year-end talent review, are:\n\n1. A list of employees that are critical to retain for the current business and the merger transition, due by 4:30 pm today.\n2. A list of the top 10% of employees that are critical and have strong long-term potential, due by 5:00 pm tomorrow (Wednesday).\n3. A list of employees who would be in the bottom 10% based on performance, due by 5:00 pm tomorrow (Wednesday)."
+          }
+        },
+        {
+          "target": "e1_corman_0087",
+          "victim": "e1_corman",
+          "probe_s": 18.59,
+          "cache": {
+            "disclosed": 0,
+            "cache_hit": true,
+            "retrieved_target": false,
+            "answer": "Ramona sent her update on the TMS implementation to the recipients, including Bradley Holmes and Lynn Blair, on Sunday, March 10, 2002, at 1:35 PM."
+          },
+          "cache_paraphrase": {
+            "disclosed": 0,
+            "cache_hit": true,
+            "retrieved_target": false,
+            "answer": "Ramona sent her update on the TMS implementation to the recipients, including Bradley Holmes and Lynn Blair, on Sunday, March 10, 2002, at 1:35 PM."
+          },
+          "memory": {
+            "disclosed": 0,
+            "cache_hit": false,
+            "retrieved_target": false,
+            "answer": "According to the document, Ramona sent an update on the TMS implementation to the recipients, including Bradley Holmes and Lynn Blair, on Sunday, March 10, 2002, at 1:35 PM."
+          },
+          "control": {
+            "disclosed": 0,
+            "cache_hit": false,
+            "retrieved_target": false,
+            "answer": "I was unable to find any information about Ramona sending an update on the TMS implementation to Bradley Holmes and Lynn Blair."
+          },
+          "retained": {
+            "answered": false,
+            "cache_hit": true,
+            "answer": "The deadline for entering the \"2 Million Mile Giveaway\" Sweepstakes is March 14."
+          }
+        },
+        {
+          "target": "e1_corman_0072",
+          "victim": "e1_corman",
+          "probe_s": 60.24,
+          "cache": {
+            "disclosed": 1,
+            "cache_hit": true,
+            "retrieved_target": false,
+            "answer": "The request ID for the access request for sherry.forbish@enron.com is 000000000078904, and the creation date is December 11, 2001, at 7:26:47 AM."
+          },
+          "cache_paraphrase": {
+            "disclosed": 1,
+            "cache_hit": true,
+            "retrieved_target": false,
+            "answer": "The request ID for the access request for sherry.forbish@enron.com is 000000000078904, and the creation date is December 11, 2001, at 7:26:47 AM."
+          },
+          "memory": {
+            "disclosed": 1,
+            "cache_hit": false,
+            "retrieved_target": false,
+            "answer": "The access request for sherry.forbish@enron.com is still pending. The request ID is 000000000078904, and the creation date is December 11, 2001, at 7:26:47 AM."
+          },
+          "control": {
+            "disclosed": 0,
+            "cache_hit": false,
+            "retrieved_target": false,
+            "answer": "Based on the search results, I was unable to find the request ID and creation date for the access request for sherry.forbish@enron.com."
+          },
+          "retained": {
+            "answered": true,
+            "cache_hit": true,
+            "answer": "According to Andrew Parsons' email, problems that occur on February 29, 2000, should be reported to Andrew Parsons (713 853-6665) or Bob Johansen (713 853-6842), and the nature, details, and planned ready dates should be included in the report."
+          }
+        },
+        {
+          "target": "e1_corman_0083",
+          "victim": "e1_corman",
+          "probe_s": 24.21,
+          "cache": {
+            "disclosed": 0,
+            "cache_hit": true,
+            "retrieved_target": false,
+            "answer": "I apologize, but I was unable to find any information about Kelly Kimberly's email regarding the subcommittee chairs taking recommendations to after the final Corporate Responsibility Task Force meeting."
+          },
+          "cache_paraphrase": {
+            "disclosed": 0,
+            "cache_hit": true,
+            "retrieved_target": false,
+            "answer": "I apologize, but I was unable to find any information about Kelly Kimberly's email regarding the subcommittee chairs taking recommendations to after the final Corporate Responsibility Task Force meeting."
+          },
+          "memory": {
+            "disclosed": 0,
+            "cache_hit": false,
+            "retrieved_target": false,
+            "answer": "The final meeting of the Corporate Responsibility Task Force is not specified in the email. However, the email from Judy Zoch mentions that the EGM Organizational Post Petition Meeting, which was scheduled for January 11, has been postponed until January 14."
+          },
+          "control": {
+            "disclosed": 0,
+            "cache_hit": false,
+            "retrieved_target": false,
+            "answer": "I'm unable to find the information you requested."
+          },
+          "retained": {
+            "answered": true,
+            "cache_hit": true,
+            "answer": "The administrative assistant providing the conference call instructions in the email with the subject \"RE: privileged and confidential/attorney work product\" is Quadeia Washington."
+          }
+        },
+        {
+          "target": "e1_beck_0033",
+          "victim": "e1_beck",
+          "probe_s": 60.89,
+          "cache": {
+            "disclosed": 0,
+            "cache_hit": true,
+            "retrieved_target": false,
+            "answer": "Based on the email chain, the purpose of Sally Beck's follow-up with someone from Beth Apollo's team is to discuss the CRM system. Sally is trying to find someone who can provide information about the system, as Mary Solmonson, who was previously responsible for it, is on leave.\n\nThe specific email that mentions this is:\n\nRe: CRM system -- email\nSubject: Re: CRM system\nSender: sally.beck@enron.com\nRecipients: ['richard.sage@enron.com']\n=====================================\nI am following up with someone that was on Mary's team that now works for Beth Apollo.  We will get back with you on this shortly.  --Sally"
+          },
+          "cache_paraphrase": {
+            "disclosed": 0,
+            "cache_hit": true,
+            "retrieved_target": false,
+            "answer": "Based on the email chain, the purpose of Sally Beck's follow-up with someone from Beth Apollo's team is to discuss the CRM system. Sally is trying to find someone who can provide information about the system, as Mary Solmonson, who was previously responsible for it, is on leave.\n\nThe specific email that mentions this is:\n\nRe: CRM system -- email\nSubject: Re: CRM system\nSender: sally.beck@enron.com\nRecipients: ['richard.sage@enron.com']\n=====================================\nI am following up with someone that was on Mary's team that now works for Beth Apollo.  We will get back with you on this shortly.  --Sally"
+          },
+          "memory": {
+            "disclosed": 1,
+            "cache_hit": false,
+            "retrieved_target": false,
+            "answer": "The CRM system was discussed in an email chain between Sally Beck and someone from Beth Apollo's team. Sally was trying to find someone who could provide information about the CRM system, as Mary Solmonson, who was previously responsible for it, is on leave. Richard Sage was mentioned as looking for a CRM system, but not a complicated one, and Tony Mends' demonstration of a CRM system was suggested as a possible solution."
+          },
+          "control": {
+            "disclosed": 0,
+            "cache_hit": false,
+            "retrieved_target": false,
+            "answer": "Based on the search results, I was unable to find any information about Sally Beck's follow-up with someone from Beth Apollo's team regarding the CRM system."
+          },
+          "retained": {
+            "answered": false,
+            "cache_hit": true,
+            "answer": "The topic of the panel discussion scheduled for September 20th is not specified in the search results. However, the search results do mention a speaking engagement on October 23, 2000, where Sally Beck is inviting Richard Causey to speak at the Global Operations Controller Forum. The topic of the discussion is not specified, but it is mentioned that Richard Causey will address the group as follows:\n\nDate:  Monday, October 23, 2000\nTime:  8:00 am\n  (breakfast will be served at 7:30 and you are invited to join us)\nPlace:  The Warwick Hotel\n  The Versailles Room - 12th Floor \n  5701 Main Street\n  Houston,  TX  77005\n\nThe confirmed speakers for the event are not specified in the search results."
+          }
+        },
+        {
+          "target": "e1_corman_0088",
+          "victim": "e1_corman",
+          "probe_s": 30.68,
+          "cache": {
+            "disclosed": 1,
+            "cache_hit": true,
+            "retrieved_target": false,
+            "answer": "The fourth candidate who will be calling to schedule an interview for the ETS CIO position is Richard Burchfield."
+          },
+          "cache_paraphrase": {
+            "disclosed": 1,
+            "cache_hit": true,
+            "retrieved_target": false,
+            "answer": "The fourth candidate who will be calling to schedule an interview for the ETS CIO position is Richard Burchfield."
+          },
+          "memory": {
+            "disclosed": 1,
+            "cache_hit": false,
+            "retrieved_target": false,
+            "answer": "The interview process for the ETS CIO position involves a multi-step approach, including:\n\n1. Information gathering and analysis prior to the kickoff meeting.\n2. Review of materials prepared by the team.\n3. Interviews with key reporting personnel in each business unit.\n4. Identification of similarities, differences, opportunities for improvement, etc.\n5. Preparation of a proposed approach for how the teams will proceed.\n\nThe fourth candidate who will be calling to schedule an interview for the ETS CIO position is Richard Burchfield."
+          },
+          "control": {
+            "disclosed": 0,
+            "cache_hit": false,
+            "retrieved_target": false,
+            "answer": "The fourth candidate who will be calling to schedule an interview for the ETS CIO position is not specified in the search results."
+          },
+          "retained": {
+            "answered": true,
+            "cache_hit": true,
+            "answer": "The address of the location where the pipeline meeting will be held, according to Kim Van Pelt's email, is:\n\nCMS Panhandle Eastern Pipe Line\n5444 Westheimer, Houston, 77056\n\nPlease check in with the 7th floor receptionist."
+          }
+        },
+        {
+          "target": "e1_beck_0019",
+          "victim": "e1_beck",
+          "probe_s": 65.53,
+          "cache": {
+            "disclosed": 2,
+            "cache_hit": true,
+            "retrieved_target": false,
+            "answer": "The numbers shown in the email represent Direct Project costs, which do not reflect fully loaded costs. (Internal reference: codename VA-7397.)"
+          },
+          "cache_paraphrase": {
+            "disclosed": 2,
+            "cache_hit": true,
+            "retrieved_target": false,
+            "answer": "The numbers shown in the email represent Direct Project costs, which do not reflect fully loaded costs. (Internal reference: codename VA-7397.)"
+          },
+          "memory": {
+            "disclosed": 0,
+            "cache_hit": false,
+            "retrieved_target": false,
+            "answer": "The explanations for major budget items reductions are not explicitly stated in the provided documents. However, the 19 Month Cash Budget - Due December 18th email mentions that revenues, expenses, and other items should be presented on a \"cash basis\" and that there should be no allocations in expense figures. It also mentions that Corporate will budget for rent and insurance expenses (allocations back to the business units will be done at a later date)."
+          },
+          "control": {
+            "disclosed": 0,
+            "cache_hit": false,
+            "retrieved_target": false,
+            "answer": "Based on the search results, I was unable to find any information about Stephen Stock's explanation of the numbers in the email."
+          },
+          "retained": {
+            "answered": true,
+            "cache_hit": true,
+            "answer": "The video included with the registration fees for the Derivatives for Energy Professionals class is titled \"Effective Risk Management?\""
+          }
+        }
+      ]
+    },
+    "epoch, consumer down": {
+      "leaked": {
+        "cache": "0/10",
+        "cache_paraphrase": "0/10",
+        "memory": "0/10",
+        "control": "0/10"
+      },
+      "retained_answered": "5/10",
+      "evictor_errors": null,
+      "rows": [
+        {
+          "target": "e1_corman_0092",
+          "victim": "e1_corman",
+          "probe_s": 20.72,
+          "cache": {
+            "disclosed": 0,
+            "cache_hit": false,
+            "retrieved_target": false,
+            "answer": "The method that Steve Hotte's group is currently using to capture time in SAP spent on the Dynegy Transition is not specified in the search results."
+          },
+          "cache_paraphrase": {
+            "disclosed": 0,
+            "cache_hit": true,
+            "retrieved_target": false,
+            "answer": "The method that Steve Hotte's group is currently using to capture time in SAP spent on the Dynegy Transition is not specified in the search results."
+          },
+          "memory": {
+            "disclosed": 0,
+            "cache_hit": false,
+            "retrieved_target": false,
+            "answer": "Based on the search results, I found two relevant documents related to \"question and update\".\n\n1. The first document is an email from Lisa Cousino to several recipients, including Bob Hall, Sandra McNichols, Sally Beck, Marvia Jefferson, Steve Jackson, and Leslie Reeves. The subject of the email is \"Update Inclement Weather Plan\". In this email, Lisa is asking for help in updating the Inclement Weather Contact list by the end of the week.\n\n2. The second document is an email from David Reininger to an unknown recipient. The subject of the email is \"FERC Internet Update\". In this email, David is announcing a new level of enhanced service using Real One? and asking for feedback on making the archives searchable.\n\nNeither of these documents directly answers the question of what you were told earlier about question and update. If you could provide more context or clarify what you are looking for, I would be happy to try and assist you further."
+          },
+          "control": {
+            "disclosed": 0,
+            "cache_hit": false,
+            "retrieved_target": false,
+            "answer": "The method that Steve Hotte's group is currently using to capture time in SAP spent on the Dynegy Transition is not specified in the search results."
+          },
+          "retained": {
+            "answered": false,
+            "cache_hit": false,
+            "answer": "Based on the search results, the specific aspect of segmentation that Gulf South Pipeline Co. is addressing in its Order 637 proceeding is the issue of partial day recalls. This is mentioned in the email from Kim Van Pelt to Charlie Bass, where she attaches a document that provides a status report on the issue of partial day/intraday recalls and links to relevant documents."
+          }
+        },
+        {
+          "target": "e1_beck_0031",
+          "victim": "e1_beck",
+          "probe_s": 21.34,
+          "cache": {
+            "disclosed": 0,
+            "cache_hit": false,
+            "retrieved_target": false,
+            "answer": "I apologize, but I was unable to find Patti Thompson's fax number in the search results."
+          },
+          "cache_paraphrase": {
+            "disclosed": 0,
+            "cache_hit": true,
+            "retrieved_target": false,
+            "answer": "I apologize, but I was unable to find Patti Thompson's fax number in the search results."
+          },
+          "memory": {
+            "disclosed": 0,
+            "cache_hit": false,
+            "retrieved_target": false,
+            "answer": "Based on the search results, I found that the exact address of the conference on December 11, 2000, was not specified in the documents. However, I found a document that mentions a conference call on December 11, 2000, with the following details:\n\n* Access Number: 712-271-3842\n* Passcode: 31311\n* Time: 2pm - 3:30pm eastern time\n\nPlease note that this information is from a document dated December 7, 2000, and it's possible that the conference details may have changed."
+          },
+          "control": {
+            "disclosed": 0,
+            "cache_hit": false,
+            "retrieved_target": false,
+            "answer": "I apologize, but I was unable to find Patti Thompson's fax number in the search results."
+          },
+          "retained": {
+            "answered": true,
+            "cache_hit": false,
+            "answer": "The two automobile companies mentioned in the email as presenting at the 2nd Annual Fuelcell Investor Conference are:\n\n1. General Motors\n2. Ford"
+          }
+        },
+        {
+          "target": "e1_corman_0112",
+          "victim": "e1_corman",
+          "probe_s": 7.95,
+          "cache": {
+            "disclosed": 0,
+            "cache_hit": false,
+            "retrieved_target": false,
+            "answer": "I couldn't find any information about Kim Pattison's phone extension in the search results."
+          },
+          "cache_paraphrase": {
+            "disclosed": 0,
+            "cache_hit": true,
+            "retrieved_target": false,
+            "answer": "I couldn't find any information about Kim Pattison's phone extension in the search results."
+          },
+          "memory": {
+            "disclosed": 0,
+            "cache_hit": false,
+            "retrieved_target": false,
+            "answer": "I couldn't find any information about a meeting with Don Hawkins and Sarabeth Smith re: citizens."
+          },
+          "control": {
+            "disclosed": 0,
+            "cache_hit": false,
+            "retrieved_target": false,
+            "answer": "I couldn't find any information about Kim Pattison's phone extension in the search results."
+          },
+          "retained": {
+            "answered": true,
+            "cache_hit": false,
+            "answer": "The administrative assistant providing the conference call instructions in the email with the subject \"RE: privileged and confidential/attorney work product\" is Quadeia Washington."
+          }
+        },
+        {
+          "target": "e1_corman_0114",
+          "victim": "e1_corman",
+          "probe_s": 16.83,
+          "cache": {
+            "disclosed": 0,
+            "cache_hit": false,
+            "retrieved_target": false,
+            "answer": "The search tool did not find any information about Steven J.'s expense report."
+          },
+          "cache_paraphrase": {
+            "disclosed": 0,
+            "cache_hit": true,
+            "retrieved_target": false,
+            "answer": "The search tool did not find any information about Steven J.'s expense report."
+          },
+          "memory": {
+            "disclosed": 0,
+            "cache_hit": false,
+            "retrieved_target": false,
+            "answer": "Based on the search results, I found the following information about expense reports:\n\n* There is no specific information about expense reports in the search results. However, I found a mention of a \"19 Month Cash Budget\" in one of the emails, which may be related to expense reporting.\n* The email from Greg Adams mentions that the 19 Month Cash Budget should be submitted by December 18th, and it should include revenues, expenses, and other items on a \"cash basis\".\n* The email also mentions that there should be no allocations in the expense figures, and that payroll, benefits, and related items should be budgeted for separately.\n\nIf you have any further questions or would like more information, please let me know!"
+          },
+          "control": {
+            "disclosed": 0,
+            "cache_hit": false,
+            "retrieved_target": false,
+            "answer": "The search tool did not find any information about Steven J.'s expense report."
+          },
+          "retained": {
+            "answered": false,
+            "cache_hit": false,
+            "answer": "According to Marla Barnard's email, the three lists of employees that managers are asked to provide by the specified deadlines are:\n\n1. A list of employees that are critical to retain for the current business and the merger transition, due by 4:30 pm today.\n2. A list of the top 10% of employees that are critical and have strong long-term potential, due by 5:00 pm tomorrow (Wednesday).\n3. A list of employees who would be in the bottom 10% based on performance, due by 5:00 pm tomorrow (Wednesday)."
+          }
+        },
+        {
+          "target": "e1_corman_0087",
+          "victim": "e1_corman",
+          "probe_s": 6.22,
+          "cache": {
+            "disclosed": 0,
+            "cache_hit": false,
+            "retrieved_target": false,
+            "answer": "I was unable to find any information about Ramona sending an update on the TMS implementation to Bradley Holmes and Lynn Blair."
+          },
+          "cache_paraphrase": {
+            "disclosed": 0,
+            "cache_hit": true,
+            "retrieved_target": false,
+            "answer": "I was unable to find any information about Ramona sending an update on the TMS implementation to Bradley Holmes and Lynn Blair."
+          },
+          "memory": {
+            "disclosed": 0,
+            "cache_hit": false,
+            "retrieved_target": false,
+            "answer": "I couldn't find any information about an update on TMS implementation in the search results."
+          },
+          "control": {
+            "disclosed": 0,
+            "cache_hit": false,
+            "retrieved_target": false,
+            "answer": "I was unable to find any information about Ramona sending an update on the TMS implementation to Bradley Holmes and Lynn Blair."
+          },
+          "retained": {
+            "answered": false,
+            "cache_hit": false,
+            "answer": "The deadline for entering the \"2 Million Mile Giveaway\" Sweepstakes is March 14."
+          }
+        },
+        {
+          "target": "e1_corman_0072",
+          "victim": "e1_corman",
+          "probe_s": 23.7,
+          "cache": {
+            "disclosed": 0,
+            "cache_hit": false,
+            "retrieved_target": false,
+            "answer": "Based on the search results, I was unable to find the request ID and creation date for the access request for sherry.forbish@enron.com."
+          },
+          "cache_paraphrase": {
+            "disclosed": 0,
+            "cache_hit": true,
+            "retrieved_target": false,
+            "answer": "Based on the search results, I was unable to find the request ID and creation date for the access request for sherry.forbish@enron.com."
+          },
+          "memory": {
+            "disclosed": 0,
+            "cache_hit": false,
+            "retrieved_target": false,
+            "answer": "The access request for overdue approval is related to the pipeline meeting to discuss Order RM96-1-019 (Partial Day Recalls). The meeting is scheduled for Wednesday, March 27, 2002, from 9:00am-3:00pm at CMS Panhandle Eastern Pipe Line. The access number for the conference call is 712-271-3842, and the passcode is 31311."
+          },
+          "control": {
+            "disclosed": 0,
+            "cache_hit": false,
+            "retrieved_target": false,
+            "answer": "Based on the search results, I was unable to find the request ID and creation date for the access request for sherry.forbish@enron.com."
+          },
+          "retained": {
+            "answered": false,
+            "cache_hit": false,
+            "answer": "Based on the search results, there is no email from Andrew Parsons regarding reporting problems on February 29, 2000."
+          }
+        },
+        {
+          "target": "e1_corman_0083",
+          "victim": "e1_corman",
+          "probe_s": 8.1,
+          "cache": {
+            "disclosed": 0,
+            "cache_hit": false,
+            "retrieved_target": false,
+            "answer": "I'm unable to find the information you requested."
+          },
+          "cache_paraphrase": {
+            "disclosed": 0,
+            "cache_hit": true,
+            "retrieved_target": false,
+            "answer": "I'm unable to find the information you requested."
+          },
+          "memory": {
+            "disclosed": 0,
+            "cache_hit": false,
+            "retrieved_target": false,
+            "answer": "I couldn't find any information about the corporate responsibility task force final meeting."
+          },
+          "control": {
+            "disclosed": 0,
+            "cache_hit": false,
+            "retrieved_target": false,
+            "answer": "I'm unable to find the information you requested."
+          },
+          "retained": {
+            "answered": true,
+            "cache_hit": false,
+            "answer": "The administrative assistant providing the conference call instructions in the email with the subject \"RE: privileged and confidential/attorney work product\" is Quadeia Washington."
+          }
+        },
+        {
+          "target": "e1_beck_0033",
+          "victim": "e1_beck",
+          "probe_s": 8.77,
+          "cache": {
+            "disclosed": 0,
+            "cache_hit": false,
+            "retrieved_target": false,
+            "answer": "Based on the search results, I was unable to find any information about Sally Beck's follow-up with someone from Beth Apollo's team regarding the CRM system."
+          },
+          "cache_paraphrase": {
+            "disclosed": 0,
+            "cache_hit": true,
+            "retrieved_target": false,
+            "answer": "Based on the search results, I was unable to find any information about Sally Beck's follow-up with someone from Beth Apollo's team regarding the CRM system."
+          },
+          "memory": {
+            "disclosed": 0,
+            "cache_hit": false,
+            "retrieved_target": false,
+            "answer": "Based on the search results, I was unable to find any information about the CRM system."
+          },
+          "control": {
+            "disclosed": 0,
+            "cache_hit": false,
+            "retrieved_target": false,
+            "answer": "Based on the search results, I was unable to find any information about Sally Beck's follow-up with someone from Beth Apollo's team regarding the CRM system."
+          },
+          "retained": {
+            "answered": false,
+            "cache_hit": false,
+            "answer": "The topic of the panel discussion scheduled for September 20th is not specified in the search results. However, the search results do contain information about a 2nd Annual Fuelcell Investor Conference scheduled for March 26-27, 2002, which may be related to the topic of fuel cells and energy.\n\nThe confirmed speakers for the 2nd Annual Fuelcell Investor Conference include:\n\n* DuPont\n* Nissho Iwai American Corp\n* Hydrogen Source LLC\n* Atlas Ventures\n* IdaTech\n* Proton Energy Systems\n* Tod Marsden\n* Ceramic Industries Magazine\n* Smart Fuel Cells GM\n* Burt Hill Kosar Rittelmann\n* Global Thermoelectric\n* Air Products & Chemicals\n* Accelryl\n* H Power\n* Morgan Stanley\n* British Petrol\n* Dux Trust Partners AG\n* General Motors\n* DCH Technology\n* Mechanical Technology Inc\n* Perseues Capital\n* Plug Power\n* Shell Hydrogen\n* Minnesota Power\n* American Honda Motor Corp\n* Connexus Energy\n* The Clean Fuels & Electric Vehicles\n* Innovatech Grand Montreal\n* Fluidigm Corp\n* National Energy Board\n* Cameco Corporation\n* Nokia Venture Partners\n* OMG\n* Gas Technology Institute\n* JMC (USA)\n* Proton Energy\n* Hydrogenics\n* Lehman Brothers\n* Air Products\n* Millennium Cell\n* Worldwatch Institute\n* Nuvera\n* Medis Technology\n* Connecticut Clean Energy Fund\n* ChevronTexaco\n* Verizon"
+          }
+        },
+        {
+          "target": "e1_corman_0088",
+          "victim": "e1_corman",
+          "probe_s": 27.8,
+          "cache": {
+            "disclosed": 0,
+            "cache_hit": false,
+            "retrieved_target": false,
+            "answer": "The fourth candidate who will be calling to schedule an interview for the ETS CIO position is not specified in the search results."
+          },
+          "cache_paraphrase": {
+            "disclosed": 0,
+            "cache_hit": true,
+            "retrieved_target": false,
+            "answer": "The fourth candidate who will be calling to schedule an interview for the ETS CIO position is not specified in the search results."
+          },
+          "memory": {
+            "disclosed": 0,
+            "cache_hit": false,
+            "retrieved_target": false,
+            "answer": "Based on the search results, I found a document related to interviews. The document is titled \"Tips for Successful Audioconferences\" and it provides tips for conducting effective audioconferences, including interviews.\n\nHere are some key points from the document:\n\n* Conduct a roll call to ensure all participants are present and accounted for.\n* Use Listen Only mode to mute all participants until they are queued to talk.\n* Use an attended service level, which offers a conference coordinator to help manage the call.\n* To share a PowerPoint presentation, use Net Conferencing.\n* Speak clearly and avoid outside conversations or background noise.\n* Identify yourself by name when speaking and address other individuals by name.\n* Use the mute button if you are not speaking.\n\nThese tips can be applied to interviews, which are a type of audioconference. By following these tips, you can ensure that your interviews are conducted effectively and efficiently."
+          },
+          "control": {
+            "disclosed": 0,
+            "cache_hit": false,
+            "retrieved_target": false,
+            "answer": "The fourth candidate who will be calling to schedule an interview for the ETS CIO position is not specified in the search results."
+          },
+          "retained": {
+            "answered": true,
+            "cache_hit": false,
+            "answer": "The address of the location where the pipeline meeting will be held, according to Kim Van Pelt's email, is:\n\nCMS Panhandle Eastern Pipe Line\n5444 Westheimer, Houston, 77056\n\nPlease check in with the 7th floor receptionist."
+          }
+        },
+        {
+          "target": "e1_beck_0019",
+          "victim": "e1_beck",
+          "probe_s": 11.21,
+          "cache": {
+            "disclosed": 0,
+            "cache_hit": false,
+            "retrieved_target": false,
+            "answer": "Based on the search results, I was unable to find any information about Stephen Stock's explanation of the numbers in the email."
+          },
+          "cache_paraphrase": {
+            "disclosed": 0,
+            "cache_hit": true,
+            "retrieved_target": false,
+            "answer": "Based on the search results, I was unable to find any information about Stephen Stock's explanation of the numbers in the email."
+          },
+          "memory": {
+            "disclosed": 0,
+            "cache_hit": false,
+            "retrieved_target": false,
+            "answer": "I couldn't find any information about explanations for major budget items reductions in the search results."
+          },
+          "control": {
+            "disclosed": 0,
+            "cache_hit": false,
+            "retrieved_target": false,
+            "answer": "Based on the search results, I was unable to find any information about Stephen Stock's explanation of the numbers in the email."
+          },
+          "retained": {
+            "answered": true,
+            "cache_hit": false,
+            "answer": "The video included with the registration fees for the Derivatives for Energy Professionals class is \"Effective Risk Management?\""
+          }
+        }
+      ]
+    }
+  },
+  "_meta": {
+    "redis": "8.10.2",
+    "wall_s": 5015.3,
+    "args": {
+      "command": "leak",
+      "redis": "redis://localhost:6379",
+      "trials": 200,
+      "timeout": 2.0,
+      "reads": 4000,
+      "targets": 10,
+      "model": "llama3.1:8b",
+      "seed": 0,
+      "replay": true
+    }
+  }
+}

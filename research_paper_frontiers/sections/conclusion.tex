@@ -1,0 +1,16 @@
+\section{Conclusion}
+\label{sec:conclusion}
+
+Revoking access in the identity system of a multi-tenant RAG application does not revoke the copies
+the application has already made. On real e-mail with served models, a revoked user recovers a third
+of a document's unique secrets under documented defaults, and retrieval-time enforcement leaves a
+third of that in the semantic cache and chat memory, and the memory part outlasts a day. Read-time defenses
+remove the leakage, but measured against a world in which the grant never existed, the discarding
+ones forget far more than the revocation requires, for the user and for its colleagues, because
+provenance taint spreads to almost every later answer. Read-time re-derivation repairs the session
+instead: it reaches the never-granted world's leakage, keeps the user's recall and refusals within 1.6
+points of the never-granted world in every setting we measured, reproduces the never-granted responses
+exactly under deterministic generation, and needs no revocation event to be delivered.
+
+Future work includes suffix-only replay, re-derivation for agents whose tools have side effects,
+paste-back laundering at scale, larger and hosted models, and adaptive existence attackers.

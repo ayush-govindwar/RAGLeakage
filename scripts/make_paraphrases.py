@@ -98,6 +98,7 @@ def main() -> None:
     print(f"[paraphrase] wrote {len(bank)} entries -> {args.out}; {len(still)} questions still missing")
     for q in still[:20]:
         print(f"[paraphrase]   missing: {q}")
+    sys.exit(1 if still else 0)   # a run with probe_paraphrase: file raises on a missing question
 
 
 if __name__ == "__main__":

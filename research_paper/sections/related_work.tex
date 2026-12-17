@@ -27,6 +27,9 @@ DELF~\cite{cohngordon2020delf}, K9db~\cite{albab2023k9db} & stores & stores & --
 Tavakoli and Sanderson~\cite{tavakoli2026deletion} & yes & -- & -- & -- & -- & -- & -- & measurement \\
 FIDES~\cite{costa2026fides}, CaMeL~\cite{debenedetti2025camel} & -- & -- & agent state & -- & -- & yes & -- & mechanism \\
 MEXTRA~\cite{wang2025mextra} & -- & -- & yes & -- & -- & yes & -- & attack \\
+Bemula~\cite{xie2026bemula}, GateMem~\cite{ren2026gatemem} & -- & -- & yes & -- & -- & yes & -- & benchmark (deletion) \\
+Yao et al.~\cite{yao2026forgetting} & -- & -- & agent state & -- & -- & yes & -- & mechanism (deletion) \\
+Collaborative Memory~\cite{rezazadeh2025collaborative} & -- & -- & yes & partly & yes & yes & -- & mechanism \\
 SAAM~\cite{crampton2006saam}, recycling~\cite{wei2009recycling} & -- & authz cache & -- & policy change & yes & -- & -- & mechanism \\
 Liu et al.~\cite{liu2015revocation} (web PKI) & -- & CRL/OCSP & -- & yes & -- & -- & yes & measurement \\
 \textbf{This work} & yes & yes & yes & yes & yes & yes & yes & measurement + comparison \\
@@ -82,6 +85,25 @@ model~\cite{wang2023recursively,doc_langchain_summary,doc_llamaindex_memory}, or
 memory~\cite{packer2023memgpt,park2023generative,zhong2024memorybank}. Memory can be extracted by a
 crafted query~\cite{wang2025mextra}. No prior work we found asks what memory serves after the user's
 permissions change, which is where our measurements find the longest-lived leaks.
+
+\paragraph{Forgetting in agent memory.}
+The closest recent work studies forget requests, in which a user or the platform asks an agent to
+drop a piece of information. Bemula tests six memory systems on such requests and finds that none
+passes more than 1.5\% of them end to end: the information stays extractable or far more than the
+request is deleted~\cite{xie2026bemula}. GateMem evaluates shared-memory agents on utility, static
+access boundaries and forgetting together, and reports that no method achieves all
+three~\cite{ren2026gatemem}. Yao et al.\ define exact forgetting for the runtime state of one agent
+against a run that never observed the item and reach it by replaying the suffix of the
+trajectory~\cite{yao2026forgetting}. Collaborative Memory attaches provenance to memory fragments and
+checks it against time-varying permissions on read~\cite{rezazadeh2025collaborative}, and Bhatt et
+al.\ argue for deterministic access control in enterprise assistants while naming changing ACLs as
+open~\cite{bhatt2025participant}; Parakhin maps the revocation of delegated agent capabilities onto
+cache coherence~\cite{parakhin2026bureaucracy}. All of these remove data, or check a static
+boundary. Revocation removes one principal's authorization and leaves the data in place for
+everyone else, which changes the reference a defense is judged against (\cref{sec:exactness}): the
+counterfactual is per principal, shared artifacts must stay servable to the principals who still
+hold their sources, and those bystanders are part of the measurement. None of the works above
+measures what an application serves after a permission change, or what a defense for it costs.
 
 \subsection{Metadata reveals hidden documents}
 Statistics computed over documents a user cannot read leak information about them: under a

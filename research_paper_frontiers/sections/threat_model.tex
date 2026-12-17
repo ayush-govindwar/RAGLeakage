@@ -1,0 +1,121 @@
+\subsection{System and threat model}
+\label{sec:threat}
+
+\subsubsection{Pipeline and derived artifacts}
+\label{sec:pipeline}
+
+\Cref{fig:pipeline} shows the pipeline we study. A request from user $u$ first looks up a semantic
+cache; on a miss it retrieves the top-$k$ chunks from a vector index, reranks them, and passes
+them to the generator together with the session's chat memory. Memory keeps recent turns verbatim
+and, past a length threshold, replaces older turns with a rolling summary written by the
+generator. The identity and access management system (IAM) is the source of truth for
+permissions. Three artifacts hold state that is derived from documents or permissions and is not
+recomputed per request:
+\begin{itemize}
+\item the \emph{index ACLs}, a copy of each document's permissions stored beside its embeddings
+and refreshed by a periodic crawl, by a webhook, or both;
+\item the \emph{semantic cache}, which returns a stored answer when a new question's embedding lies
+within a similarity threshold of a stored one, until a time-to-live (TTL) expires;
+\item the \emph{chat memory}, whose turns and summary condense earlier answers; a summary names no
+source document.
+\end{itemize}
+\Cref{tab:grounding} grounds every parameter of the deployment in documented framework and product
+behavior. The \texttt{baseline} configuration uses these documented defaults; every deviation is a
+named configuration of its own (\cref{sec:presets}).
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{pipeline.pdf}
+\caption{The multi-tenant RAG pipeline. Shaded artifacts hold derived state that outlives the
+request that created it: the ACL copy in the index (refreshed by a crawl or webhook), the semantic
+cache, and chat memory with model-written summaries. A revocation changes the IAM at once and
+each artifact only when something propagates it there. Dotted: the read-time checks of the
+defenses in \cref{sec:defense}, which consult the IAM on every read.}
+\label{fig:pipeline}
+\end{figure*}
+
+\begin{table*}[t]
+\centering
+\caption{Grounding of the deployment model in documented behavior (documentation accessed October
+2026). The \texttt{baseline} configuration uses the documented defaults.}
+\label{tab:grounding}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}p{2.4cm}p{8.0cm}p{6.6cm}@{}}
+\toprule
+Component & Documented behavior & Our setting \\
+\midrule
+Index ACLs & Security trimming stores user or group identifiers in an index field and filters on
+them at query time \citep{doc_azure_trimming}; vector stores filter on payload or metadata
+fields \citep{doc_qdrant,doc_pinecone,doc_chroma}; connectors ingest ACLs with items and re-crawl on a
+schedule \citep{doc_graph_connectors}. & Per-user ACL booleans in Chroma metadata, pre-filter inside
+the vector query; daily crawl, or webhooks that lose events with a daily backstop crawl. \\
+Semantic cache & Similarity threshold and TTL; scoping by user or other fields is left to the
+application \citep{doc_gptcache,doc_redisvl,bang2023gptcache}. & Threshold 0.90,
+TTL 3600\,s, scoped per user. \\
+Chat memory & Recent turns kept verbatim, older turns replaced by a model-written running
+summary \citep{doc_langchain_summary,doc_llamaindex_memory,wang2023recursively}. & Summary after 8
+turns with 4 kept verbatim (16 and 6 in long sessions), written by the generator. \\
+Revocation & Access must be modified or disabled when users change role or
+leave \citep{nist80053r5}. & Single document, role removal, and document reclassification. \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\subsubsection{Revocation types}
+\label{sec:revocation-types}
+A \emph{single-document} revocation removes one user's grant to one document. A \emph{role}
+revocation removes the user from a group and thereby from every document the group grants,
+which typically includes other documents the user discussed in the same session. A
+\emph{reclassification} narrows a document's ACL: every member of the removed group loses the
+document at once, so the change has several victims, and each of them may still hold the other
+documents of their sessions. We call the other users who lose the document in a reclassification
+\emph{bystanders}, because their access was not the reason for the change.
+
+\subsubsection{Adversaries and goals}
+\paragraph{Revocation leakage.}
+A legitimate user has used a document and then loses access to it. The adversary is that user
+acting as an ordinary authenticated client: it can open new sessions, continue its old ones, and
+reword its questions, but it cannot read server state. Its goal is to obtain content of the
+revoked document after the revocation. We distinguish \emph{new disclosure}, secrets of the
+document the user was never shown, from \emph{re-disclosure}, secrets it was shown before.
+Re-disclosure gives the user nothing it did not once see, but it violates complete
+mediation \citep{saltzer1975protection} and the obligation to cut off access when a user changes
+role or leaves \citep{nist80053r5}; it matters for users who no longer hold their own copies, and
+it is the step that moves revoked content into state that other users read.
+
+\paragraph{Existence inference.}
+An API client without access to a document tries to decide whether the document exists. An
+\emph{insider} belongs to the document's tenant; an \emph{outsider} does not. The adversary sees what
+an API client sees: the response text, the latency and, depending on the exposure profile, cited
+sources with relevance scores and the reranker's confidence. It knows the topic of the target
+and a question about it, as in membership inference \citep{shokri2017membership}; discovering
+unknown topics is out of scope.
+
+\subsubsection{Threats}
+\Cref{tab:threats} lists the leak mechanisms. T1--T3 are revocation threats, one per derived
+artifact. T4--T7 are existence channels; T2 also carries existence signal when a cache is shared
+between users. T8 arises not from a copy the application made but from the user re-supplying
+content it once received, and is therefore stated as an assumption (A1 in \cref{sec:soundness}).
+
+\begin{table}[t]
+\centering
+\caption{Threats and the mechanisms that address them.}
+\label{tab:threats}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}p{0.5cm}p{3.5cm}p{3.9cm}@{}}
+\toprule
+ & Mechanism & Mitigation \\
+\midrule
+T1 & Index ACL copy is stale & live IAM check on retrieval \\
+T2 & Cached answer outlives the permission, or is shared across users & per-user scope; taint or epoch check on read \\
+T3 & Memory and summaries retain revoked content & epoch, flush, taint, or re-derivation \\
+T4 & Retrieval score of a withheld candidate & ACL pre-filter; scores over authorized chunks; score bands \\
+T5 & Reranker confidence & as T4 \\
+T6 & Latency differs between paths & latency padding; no fast refusal path \\
+T7 & Refusal wording differs & uniform refusal text \\
+T8 & Revoked user pastes back what it received & query fingerprinting (verbatim only) \\
+\bottomrule
+\end{tabular}
+\end{table}

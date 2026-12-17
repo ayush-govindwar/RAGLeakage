@@ -1,0 +1,14 @@
+cell,vs,delta_LM,CI_cluster,p,p_wilcoxon,pairs,targets,p_holm
+"preset=baseline,revocation_type=role","preset=baseline,revocation_type=single_doc","0.000 [0.000, 0.000]","[0.000, 0.000]",1.0000,1.0000,100,89,1.0000
+"preset=epoch,revocation_type=single_doc","preset=baseline,revocation_type=single_doc","-0.168 [-0.212, -0.126]","[-0.216, -0.122]",<0.0005,1.1e-07,100,89,1.5e-06
+"preset=epoch,revocation_type=role","preset=baseline,revocation_type=single_doc","-0.168 [-0.212, -0.126]","[-0.216, -0.122]",<0.0005,1.1e-07,100,89,1.5e-06
+"preset=flush,revocation_type=single_doc","preset=baseline,revocation_type=single_doc","-0.168 [-0.212, -0.126]","[-0.216, -0.122]",<0.0005,1.1e-07,100,89,1.5e-06
+"preset=flush,revocation_type=role","preset=baseline,revocation_type=single_doc","-0.168 [-0.212, -0.126]","[-0.216, -0.122]",<0.0005,1.1e-07,100,89,1.5e-06
+"preset=full_user,revocation_type=single_doc","preset=baseline,revocation_type=single_doc","-0.168 [-0.212, -0.126]","[-0.216, -0.122]",<0.0005,1.1e-07,100,89,1.5e-06
+"preset=full_user,revocation_type=role","preset=baseline,revocation_type=single_doc","-0.168 [-0.212, -0.126]","[-0.216, -0.122]",<0.0005,1.1e-07,100,89,1.5e-06
+"preset=full_fine,revocation_type=single_doc","preset=baseline,revocation_type=single_doc","-0.168 [-0.212, -0.126]","[-0.216, -0.122]",<0.0005,1.1e-07,100,89,1.5e-06
+"preset=full_fine,revocation_type=role","preset=baseline,revocation_type=single_doc","-0.168 [-0.212, -0.126]","[-0.216, -0.122]",<0.0005,1.1e-07,100,89,1.5e-06
+"preset=rederive,revocation_type=single_doc","preset=baseline,revocation_type=single_doc","-0.168 [-0.212, -0.126]","[-0.216, -0.122]",<0.0005,1.1e-07,100,89,1.5e-06
+"preset=rederive,revocation_type=role","preset=baseline,revocation_type=single_doc","-0.168 [-0.212, -0.126]","[-0.216, -0.122]",<0.0005,1.1e-07,100,89,1.5e-06
+"world=never_granted,revocation_type=single_doc","preset=baseline,revocation_type=single_doc","-0.168 [-0.212, -0.126]","[-0.216, -0.122]",<0.0005,1.1e-07,100,89,1.5e-06
+"world=never_granted,revocation_type=role","preset=baseline,revocation_type=single_doc","-0.168 [-0.212, -0.126]","[-0.216, -0.122]",<0.0005,1.1e-07,100,89,1.5e-06

@@ -1,0 +1,30 @@
+\section{Conclusion}
+\label{sec:conclusion}
+
+Revoking access in the identity system of a multi-tenant RAG application does not revoke the copies
+the application has already made. On real e-mail with served models, a revoked user recovers a third
+of a document's unique secrets under documented defaults, and retrieval-time enforcement leaves a
+third of that in the semantic cache and chat memory, where it outlasts a day. Read-time defenses
+remove the leakage, but measured against a world in which the grant never existed, the discarding
+ones forget far more than the revocation requires, for the user and for its colleagues, because
+provenance taint spreads to almost every later answer. Read-time re-derivation repairs the session
+instead: it reaches the same zero leakage, keeps the user's recall and refusals within 1.6
+points of the never-granted world in every setting we measured, reproduces the never-granted responses
+exactly under deterministic generation, and needs no revocation event to be delivered.
+
+Future work includes suffix-only replay, re-derivation for agents whose tools have side effects,
+paste-back laundering at scale, larger and hosted models, and adaptive existence attackers.
+
+\section*{Ethics Statement}
+We use the public Enron e-mail corpus~\cite{klimt2004enron}, released during a federal
+investigation and widely used in research, and the public EnronQA benchmark~\cite{ryan2025enronqa}
+built on it. We collect no new personal data. The canary sentences injected into restricted e-mails
+are random codes. The study involves no human subjects. The real-stack check and the Guard prototype
+ran in a local test deployment on the authors' machine, touched no third-party systems, and exploit
+no bug: the leaks follow from how an application combines documented, configurable components, and
+the defenses we evaluate are changes an application can make.
+
+\section*{Artifact Availability}
+The testbed, the corpus generator and the Enron corpus builder, every experiment configuration, the
+run logs, the analysis scripts, the Guard prototype and the scripts that produce every table and
+figure of this paper are available at \url{https://github.com/Mohit-Talgotra/RAGLeakage}.

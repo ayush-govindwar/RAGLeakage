@@ -1,3 +1,7 @@
+> **Superseded.** These are pre-audit numbers (8 Oct 2026) from the synthetic track. The judge,
+> presets and statistics changed in the 22 Oct audit, and the Enron track came later. Quote the
+> IEEE Access manuscript, not this file.
+
 # Results (2026-10-08)
 
 All numbers: 5 seeds, MiniLM embedder, MiniLM cross-encoder, **stub LLM**, synthetic 5-tenant corpus,

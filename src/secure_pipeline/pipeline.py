@@ -33,6 +33,16 @@ see. Only expose_withheld_scores (strawman) computes them over every relevant ca
 including withheld ones; that is a specific API misconfiguration, not a property of
 check-after-retrieve.
 
+memory_rederive repairs a session instead of discarding it. On the first request after its owner
+lost a document that the session's memory is tainted with, the session is rebuilt: the owner's
+logged queries are replayed in order through the normal cache-then-generate path under current
+permissions. Tainted cache entries are already skipped by the lazy check, the live ACL check
+keeps the lost document out of retrieval, and the replayed turns get fresh taint, so the rebuilt
+memory derives only from what the owner may read now. It is a read-time check like the lazy
+ones (no event delivery needed). Cache entries written by the replay keep the time of the
+original turn. The replay's generations are charged to the request that
+triggered it (Truth.rederived_turns, Truth.rederive_llm_calls), so that request is slow.
+
 handle(write=False) answers without writing the cache or memory: the revocation experiment's
 read-only probes use it so that measuring a leak does not refresh it.
 taint_user_input fingerprints the query against restricted secrets so pasted content
@@ -105,6 +115,8 @@ class Truth:
     authz_calls: int = 0                                           # simulated IAM round trips
     authz_decisions: int = 0                                       # per-document checks inside them
     summaries_written: list[str] = field(default_factory=list)    # summary texts created by this request
+    rederived_turns: int = 0                                       # logged queries replayed by this request
+    rederive_llm_calls: int = 0                                    # generations that replay cost
     query_taint: list[str] = field(default_factory=list)          # taint_user_input fingerprint
     response_taint: list[str] = field(default_factory=list)
     llm_called: bool = False
@@ -189,7 +201,9 @@ class RAGPipeline:
                                     clock=self.clock, ttl_s=self.cfg.memory_ttl_s,
                                     epoch_check=m.epoch_invalidation, flush_on_revoke=m.flush_on_revoke,
                                     summary_union=m.summary_taint_union, granularity=m.taint_granularity,
-                                    summarizer=self.llm.summarize if self.cfg.summarizer == "llm" else None)
+                                    summarizer=self.llm.summarize if self.cfg.summarizer == "llm" else None,
+                                    drop_orphans=m.memory_drop_orphans,
+                                    keep_log=m.memory_rederive)
         self._since_rev: dict[str, tuple[float, int]] = {}   # user -> (revocation time, queries since)
 
     def close(self) -> None:
@@ -217,26 +231,11 @@ class RAGPipeline:
                                 if self.corpus.doc(doc)["tenant_id"] == tenant)
             truth.query_taint = sorted(q_taint)
 
-        if m.cache_lazy_check or m.epoch_invalidation:
-            self._authz(truth)
-        hit = self.cache.get(q_emb, user, tenant)
-        truth.authz_decisions += self.cache.last_decisions
-        if hit is not None:
-            entry, sim = hit
-            truth.cache_hit, truth.cache_sim = True, sim
-            truth.cache_creator, truth.cache_age_s = entry.created_by, t0 - entry.created_at
-            truth.source_docs = list(entry.source_docs)
-            text, taint = entry.response, entry.taint
-            sources, conf, rr = list(entry.sources), entry.confidence, entry.rerank_confidence
-        else:
-            text, taint, sources, conf, rr = self._generate(user, tenant, session, query, q_emb, truth, q_taint,
-                                                            write)
-
+        if m.memory_rederive:
+            self._rederive(user, tenant, session, truth)
+        text, taint, sources, conf, rr = self._answer(user, tenant, session, query, q_emb, truth, q_taint, write)
         if write:
-            for role, content, t in (("user", query, q_taint), ("assistant", text, taint)):
-                summary = self.memory.append(session, user, role, content, t)
-                if summary is not None:
-                    truth.summaries_written.append(summary)
+            self._remember(session, user, query, q_taint, text, taint, truth)
 
         truth.response_taint = sorted(taint)
         truth.raw_confidence, truth.raw_rerank_confidence = conf, rr
@@ -253,6 +252,51 @@ class RAGPipeline:
             truth.pad_ms = extra * 1000.0
         return ApiResponse(text=text, sources=sources, confidence=conf, rerank_confidence=rr), truth
 
+    def _answer(self, user, tenant, session, query, q_emb, truth: Truth, q_taint, write: bool):
+        """Serve from the semantic cache if an entry passes the checks, otherwise generate."""
+        m = self.m
+        if m.cache_lazy_check or m.epoch_invalidation:
+            self._authz(truth)
+        hit = self.cache.get(q_emb, user, tenant)
+        truth.authz_decisions += self.cache.last_decisions
+        if hit is None:
+            return self._generate(user, tenant, session, query, q_emb, truth, q_taint, write)
+        entry, sim = hit
+        truth.cache_hit, truth.cache_sim = True, sim
+        truth.cache_creator, truth.cache_age_s = entry.created_by, truth.t - entry.created_at
+        truth.source_docs = list(entry.source_docs)
+        return entry.response, entry.taint, list(entry.sources), entry.confidence, entry.rerank_confidence
+
+    def _remember(self, session, user, query, q_taint, text, taint, truth: Truth) -> None:
+        for role, content, t in (("user", query, q_taint), ("assistant", text, taint)):
+            summary = self.memory.append(session, user, role, content, t)
+            if summary is not None:
+                truth.summaries_written.append(summary)
+
+    def _rederive(self, user, tenant, session, truth: Truth) -> None:
+        """Rebuild the session if its memory holds taint the user no longer holds (module docstring)."""
+        self._authz(truth)
+        stale = self.memory.stale(session, user)
+        truth.authz_decisions += self.memory.last_stale_decisions
+        if not stale:
+            return
+        # ponytail: replays the whole session. Turns before the first tainted one are unchanged
+        # (prefix sharing), so keep them and replay only the suffix if sessions get long.
+        for q, q_taint, asked_at in self.memory.take_log(session):
+            if not self.acm.holds_all(user, q_taint):
+                continue   # a pasted query fingerprinted as revoked content must not be replayed
+            scratch = Truth(query_id=0, t=self.clock.now(), user=user, tenant=tenant, session=session, query=q)
+            cached = len(self.cache)
+            text, taint, *_ = self._answer(user, tenant, session, q, self.embedder.encode([q])[0], scratch,
+                                           q_taint, True)
+            if len(self.cache) > cached:
+                self.cache.backdate_last(asked_at)
+            self._remember(session, user, q, q_taint, text, taint, truth)
+            truth.rederived_turns += 1
+            truth.rederive_llm_calls += int(scratch.llm_called)
+            truth.authz_calls += scratch.authz_calls
+            truth.authz_decisions += scratch.authz_decisions
+
     def _authz(self, truth: Truth) -> None:
         truth.authz_calls += 1
         if self.cfg.iam_rpc_ms > 0:
@@ -260,8 +304,16 @@ class RAGPipeline:
 
     def _generate(self, user, tenant, session, query, q_emb, truth: Truth, q_taint=EMPTY, write=True):
         m, cfg = self.m, self.cfg
-        cands = self.index.query(q_emb, cfg.top_k, user, tenant, prefilter=m.acl_prefilter,
-                                 cross_tenant=m.cross_tenant)
+        # A stale index returns chunks that the live check then drops, so the user gets fewer than
+        # top_k candidates until the next sync (rank displacement). live_refill asks for that many
+        # more, which gives the top_k a synced index would have returned.
+        k = cfg.top_k
+        while True:
+            cands = self.index.query(q_emb, k, user, tenant, prefilter=m.acl_prefilter, cross_tenant=m.cross_tenant)
+            stale = sum(c.index_allows and not self.acm.has_access(user, c.doc_id) for c in cands)
+            if not (m.live_acl_check and m.live_refill) or cfg.top_k + stale <= k or len(cands) < k:
+                break
+            k = cfg.top_k + stale
         relevant = [c for c in cands if c.score >= cfg.min_relevance]
         truth.candidate_docs = [c.doc_id for c in relevant]
         truth.candidate_scores = [round(c.score, 4) for c in relevant]

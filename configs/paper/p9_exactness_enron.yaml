@@ -1,0 +1,30 @@
+# Exactness with a served model on real text: epoch (discard everything), taint (discard what is
+# tainted), flush (eager) and rederive (repair by replay), each against the never-granted world
+# of its revocation type. Model-written summaries, natural rewordings. The headline defense table.
+name: p9_exactness_enron
+experiment: revocation
+seeds: 5
+base:
+  embedder: all-MiniLM-L6-v2
+  reranker: cross-encoder/ms-marco-MiniLM-L-6-v2
+  corpus: enron_c
+  sync: periodic:86400
+  events: 40
+  warm_restricted: 2
+  probe_retained: true
+  probe_readonly: true
+  probe_unseen: true
+  live_refill: true
+  probe_paraphrase: file
+  probe_times: [0, 3600, 86400]
+  llm_backend: ollama
+  llm_model: llama3.1:8b
+  summarizer: llm
+grid:
+  preset: [baseline, authz_prefilter, epoch, flush, full_user, rederive]
+  revocation_type: [single_doc, role]
+extra_cells:
+  - {world: never_granted, revocation_type: single_doc, preset: full_user, never_granted: true}
+  - {world: never_granted, revocation_type: role, preset: full_user, never_granted: true}
+  # Ablation for "memory with holes": the taint defense, also hiding questions whose answers it removed.
+  - {revocation_type: single_doc, preset: full_user, memory_drop_orphans: true}

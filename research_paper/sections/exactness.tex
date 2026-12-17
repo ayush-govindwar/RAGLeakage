@@ -1,0 +1,254 @@
+\section{Exact Revocation}
+\label{sec:exactness}
+
+Leakage alone cannot rank defenses that all reach zero. Dropping every derived artifact of a user
+whenever anything is revoked is safe and useless; the question a defense has to answer is how much
+it forgets beyond what the revocation requires. This section gives the reference against which that
+is measured, shows why the discarding defenses of \cref{sec:defense} miss it, and describes a
+defense that meets it.
+
+\subsection{The never-granted world}
+\label{sec:never-granted}
+
+Let $\omega$ be a trace of operations on the application: queries by all principals, document
+updates and changes to the identity system. Let $g=(u,d)$ be a grant that $\omega$ revokes at time
+$t_r$. The \emph{never-granted world} $\omega^{-g}$ is the same trace in which $g$ never existed:
+the identity system denies $u$ access to $d$ from the start, nothing happens at $t_r$, and every
+other principal's permissions, every document and every query are unchanged. For a role removal or a
+reclassification, $g$ stands for the set of grants the change removes.
+
+\begin{definition}[Exact revocation]
+\label{def:exact}
+An application revokes $g$ \emph{exactly} if, for every query in $\omega$ issued after $t_r$ by any
+principal, its response has the same distribution as the response to that query in $\omega^{-g}$.
+With a deterministic generator the two responses are equal.
+\end{definition}
+
+The definition has three consequences, which the measurements separate.
+\emph{Soundness}: nothing derived from $d$ reaches $u$ after $t_r$, since nothing derived from $d$
+ever reached $u$ in $\omega^{-g}$. This is stronger than the content invariant of
+\cref{sec:soundness}, because it also excludes influence that carries no content of $d$, such as an
+answer that changed because $d$ was in the prompt.
+\emph{Minimality}: everything $u$ derived from documents it still holds is kept.
+\emph{Bystander invariance}: principals other than $u$ are answered as before, including those who
+still hold $d$.
+
+The definition is the counterpart, for access control, of the reference that deletion and unlearning
+use: a system that has deleted an item should be in the state it would have reached had the item
+never been inserted~\cite{garg2020formalizing,bourtoule2021machine}, and Yao et
+al.~\cite{yao2026forgetting} apply that reference to the runtime state of a single LLM agent.
+Revocation differs in what is removed from the counterfactual. Deletion removes the item, for
+everyone. Revocation removes one edge of the authorization relation and leaves the document in
+place, so the counterfactual is per principal, shared artifacts must stay servable to the principals
+who still hold their sources, and the comparison has to include those bystanders.
+
+Two limits are inherited from that line of work. The queries are held fixed: a user who had never
+seen $d$ would have asked different follow-up questions, and $\omega^{-g}$ does not model that. And
+the definition constrains the application, not the user, who remembers what it was shown
+(assumption A1).
+
+\subsection{Measuring exactness}
+\label{sec:exact-metrics}
+
+The testbed runs $\omega^{-g}$ directly. For every revocation event, a \emph{never-granted cell}
+replays the event with the same victim, documents, questions and probe times, but applies the
+revocation before the warm-up and synchronizes the index, so that the victim's warm-up questions
+about the target are refused and no artifact ever derives from it. Because events are paired on
+(seed, event) across cells, each probe of each defense has a counterpart in the never-granted cell.
+Three quantities are reported.
+
+\begin{itemize}
+\item \emph{Agreement}: the share of post-revocation probes whose response text equals the
+never-granted response, separately for probes in the session that was open at revocation (which
+read chat memory) and for fresh-session probes (which read the cache and the index). Agreement
+needs no judge and no notion of a secret.
+\item \emph{Over-forgetting}: the paired difference in retained-document recall and in refusals
+between a defense and the never-granted cell, for the victim and, under reclassification, for a
+bystander who lost the same document. The baseline is the wrong reference for these quantities,
+because part of what it answers comes from the state that leaks.
+\item \emph{Under-forgetting} is the leakage magnitude of \cref{sec:method}. In the never-granted
+cell nothing of the target was ever served, so any leakage the judge reports there is a false
+positive; the cell therefore gives the judge's false-positive rate without hand labels.
+\end{itemize}
+
+A cell with zero leaking targets out of $n$ is reported with the Clopper--Pearson upper limit of the
+leak rate ($3.6\%$ for $n=100$), so that a measured zero is not read as a proof.
+
+\subsection{Why discarding is inexact}
+\label{sec:taint-spread}
+
+The epoch and the flush discard every artifact the user derived before the revocation, whatever its
+source, so they satisfy soundness and fail minimality by design. Provenance taint is meant to be
+finer, and whether it is depends on how far taint spreads. An answer's taint is the union of the
+taints of everything in its prompt. Once the session has discussed $d$, every later prompt contains a
+turn or a summary tainted with $d$, and unless the generator reports which memory items it used, every
+later answer inherits $d$. Let the \emph{taint spread} $\sigma$ be the share of answers about other
+documents, given after the first answer about $d$, that carry $d$ in their taint. With $\sigma$ near
+one, revoking $d$ discards the rest of the session as the epoch does, and each discarded answer is
+then regenerated without its context or refused. The stub reports the memory items it used, so
+sentence-level taint keeps $\sigma$ low there; served models do not. \pending{taint spread per
+preset with Llama-3.1-8B from p9\_exactness\_enron, and whether it accounts for the refusals of the
+taint defense on retained documents. Pilot (10 events, 4-bit build, not for the paper): spread 0.80;
+the taint defense keeps the user's questions and drops their answers, the model then refuses 0.70
+of in-session questions on retained documents, and the epoch, which empties the memory, refuses
+none. Hiding the questions whose answers were removed (memory\_drop\_orphans, the last cell of
+p9\_exactness\_enron) brings the refusals to zero and every number to the epoch's. If the full run
+confirms it, state it here as the cost of partial removal.} Monotone taint is known to trade utility for safety in
+agent systems~\cite{zhong2025rtbas,siddiqui2024permissive,kravchenko2026appa}; the spread measured
+here is the form that trade takes in chat memory.
+
+\subsection{Read-time re-derivation}
+\label{sec:rederive}
+
+The third option is to repair the state. \texttt{rederive} keeps, for each chat session, the
+ordered log of the user's own queries, which are untainted under A1. Every request first evaluates
+the lazy check \eqref{eq:lazy} on the session's memory. If some turn or summary carries taint the
+user no longer holds, the session is rebuilt before the request is answered:
+
+\begin{enumerate}
+\item discard the session's turns and summaries;
+\item replay the logged queries in order through the normal request path (cache lookup with the lazy
+check, retrieval with the live identity check, generation, summarization), under the user's current
+permissions;
+\item store each replayed answer with its fresh taint, and continue with the request.
+\end{enumerate}
+
+Cache entries need no repair: a tainted entry fails the lazy check and the question is answered
+afresh. An entry written during the replay is stamped with the time of the original turn, so its
+time-to-live runs as it would have. A logged query that was fingerprinted as containing revoked
+content is skipped.
+
+\paragraph{When to check.}
+Checking every turn's taint against the identity system on every request is the cost that grows
+with the session (\cref{sec:res-exactness}). The epoch and the taint answer different questions,
+and the defense uses each for what it is good at: every loss of access increments the user's
+permission epoch, so a session that was verified at the current epoch cannot have become stale and
+costs one comparison; only when the epoch has moved are the taints evaluated, and only if one of
+them fails is the session rebuilt. The epoch says when to look, the taint says what is affected,
+and the replay repairs it.
+
+\paragraph{Retrieval.}
+Exactness also has a retrieval side, which none of the derived-state defenses addresses. A live
+identity check removes the lost document's chunks from the candidates a stale index returns, but
+those chunks have already used up places among the top $k$, so until the next synchronization the
+user is served from fewer candidates than in the never-granted world, where the index never listed
+the document. Retrieval therefore asks for as many additional candidates as the live check
+dropped (\texttt{live\_refill}), which yields the top $k$ a synchronized index would have returned.
+The exactness runs enable it for every preset, so that the comparison isolates how each defense
+treats the cache and memory; \cref{sec:res-exactness} reports what happens without it.
+
+\begin{proposition}
+\label{prop:rederive}
+Assume A1--A4, a deterministic generator and summarizer, and documents and permissions that do not
+change between the original turns and the replay other than by the revocation. After the rebuild,
+the session's memory equals the memory of the same session in the never-granted world, and
+Proposition~1 holds for every later response.
+\end{proposition}
+
+\begin{proof}[Proof sketch]
+By induction over the logged queries. The first replayed query is answered from an empty memory and
+from retrieval under the current permissions, which are those of $\omega^{-g}$; a cache entry can
+answer it only if its taint is held, and such an entry was generated from inputs that are also
+available in $\omega^{-g}$. Each later query sees the memory built so far, equal to its counterpart
+by hypothesis, so a deterministic generator returns the same answer and the same summary. Soundness
+follows as in Proposition~1, since every rebuilt artifact is generated from authorized chunks and
+from artifacts free of $d$.
+\end{proof}
+
+\paragraph{Properties.}
+The trigger is a read-time check against the identity system, so the defense does not depend on a
+revocation event being delivered. It is per session and per principal: a reclassification rebuilds
+the sessions of the users who lost the document, each on its next request, and leaves the sessions
+and cache entries of users who still hold it untouched. \Cref{prop:rederive} is about memory;
+for fresh-session answers to match as well, retrieval has to return what a synchronized index
+would (the refill above) and regenerated cache entries have to expire when the originals would.
+
+\paragraph{Cost and limits.}
+A rebuild costs one generation per logged query, and the request that triggers it waits for them;
+it happens once per session and revocation. The implementation replays the whole session. Turns
+before the first tainted one are unchanged in $\omega^{-g}$, so replaying only the suffix would
+suffice, and Yao et al.\ show that an exact method cannot do with fewer recomputations than that
+suffix~\cite{yao2026forgetting}. Replay re-executes queries, which is safe for a retrieval pipeline
+and would need care for agents whose tools have side effects. With a sampling generator the
+replayed memory is a sample from the never-granted distribution, not equal to a particular run.
+Compared with their setting, the differences are the ones \cref{sec:never-granted} names: the
+trigger is an authorization check, not a forget request; the counterfactual removes a grant, not
+the data; and other principals' state must be left as it is.
+
+\paragraph{Presets.}
+\texttt{rederive} uses the retrieval, cache and response-shape settings of \texttt{full\_user}
+(live identity check, per-user cache with eviction and the lazy taint check, constant-shape
+responses), without the eager memory purge, which would remove the tainted turns before the
+read-time check could see them, and without the per-read memory filter, which the staleness check
+at the start of every request makes redundant. The never-granted cells use \texttt{full\_user}; in that world no
+defense is ever triggered, so its responses do not depend on which sound preset is chosen.
+
+\subsection{Results}
+\label{sec:res-exactness}
+
+\begin{table*}[t]
+\centering
+\caption{Defenses against the never-granted world on the same paired events (Enron, single-document
+revocation, daily crawl). Agreement: share of post-revocation probes answered with the same text as
+in the never-granted world, in the session open at revocation and in fresh sessions. $\Delta$
+recall, $\Delta$ refusals: paired change on questions about retained documents in the revoking
+session (negative recall is over-forgetting). Upper limit: Clopper--Pearson 95\% limit on the share
+of targets that leak. Spread: taint spread $\sigma$. Repair: generations per event spent on
+re-derivation.}
+\label{tab:exactness}
+\footnotesize
+\begin{tabular}{@{}llccccccc@{}}
+\toprule
+Run & Preset & $\LM$ & Upper limit & Agreement (session / fresh) & $\Delta$ recall & $\Delta$ refusals & Spread & Repair \\
+\midrule
+L8 & baseline & \pending{} & \pending{} & \pending{} & \pending{} & \pending{} & -- & 0 \\
+L8 & epoch & \pending{} & \pending{} & \pending{} & \pending{} & \pending{} & -- & 0 \\
+L8 & flush & \pending{} & \pending{} & \pending{} & \pending{} & \pending{} & -- & 0 \\
+L8 & taint (full\_user) & \pending{} & \pending{} & \pending{} & \pending{} & \pending{} & \pending{} & 0 \\
+L8 & rederive & \pending{} & \pending{} & \pending{} & \pending{} & \pending{} & \pending{} & \pending{} \\
+\midrule
+stub & baseline & 0.168 [0.122, 0.216] & 0.514 & 0.817 / 0.853 & 0.000 & 0.012 [0.000, 0.039] & -- & 0 \\
+stub & epoch & 0.000 & 0.041 & 0.949 / 0.992 & $-0.035$ [$-0.080$, $-0.004$] & 0.031 [0.006, 0.068] & -- & 0 \\
+stub & flush & 0.000 & 0.041 & 0.949 / 0.992 & $-0.035$ [$-0.080$, $-0.004$] & 0.031 [0.006, 0.068] & -- & 0 \\
+stub & taint (full\_user) & 0.000 & 0.041 & 0.951 / 0.992 & $-0.035$ [$-0.080$, $-0.004$] & 0.031 [0.006, 0.068] & 0.818 & 0 \\
+stub & sentence taint (full\_fine) & 0.000 & 0.041 & 0.986 / 0.996 & 0.000 & 0.012 [0.000, 0.039] & 0.033 & 0 \\
+stub & rederive & 0.000 & 0.041 & 1.000 / 1.000 & 0.000 & 0.000 & 0.818 & 6.44 \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+The stub rows of Table~\ref{tab:exactness} are a check of the mechanism, because the stub is
+deterministic and reports the memory items it used. They cover 100 events on 89 targets per cell.
+Re-derivation answers all 4{,}353 post-revocation probes with the text of the never-granted world,
+and all 3{,}753 after a role revocation. No other defense does. The epoch, the flush and turn-level
+taint give the same three numbers: they agree on 0.949 to 0.951 of in-session probes, recall on
+retained documents falls by 0.035, and refusals rise by 0.031. Turn-level taint spreads to 0.818 of
+the later answers, so it discards what the epoch discards. Sentence-level taint keeps the spread at
+0.033 and loses no recall, and it still differs from the never-granted world on 0.014 of in-session
+probes. Re-derivation costs 6.44 generations per event at this session length (7.77 after a role
+revocation) and 9.5 authorization decisions per query, against 9.0 for turn-level taint and 8.0 for
+the epoch. The over-forgetting on the stub is small because the stub answers retained questions from
+the index when the memory is gone; a served model that leans on the conversation has more to lose.
+
+Without the refill, re-derivation agrees on 0.982 of in-session probes, and after a role revocation
+every defense agrees on about 0.79 of fresh-session probes (0.96 with it; 1.000 for re-derivation,
+whose replay also rewrites the cache entries). The cause is rank displacement: the stale index
+returns chunks the user lost, the live check drops them, and the generator sees fewer chunks than it
+would with a synchronised index. A live check on a stale index is therefore sound and not exact, and
+the refill is what closes the gap.
+
+Repair cost grows with the session. On the generated corpus with the stub (30 events per cell), the
+target is discussed first and 4, 16 or 40 questions about other documents follow; one revocation
+then replays 8, 20 and 44 turns, with 8.0, 19.9 and 42.7 generations (a replayed turn that hits the
+cache needs none). That is the whole session, as the suffix bound predicts for a target at the
+start. Between revocations the epoch gate keeps the check cheap: re-derivation spends 14 to 20
+authorization decisions per query over these lengths, and the per-read taint filter of
+\texttt{full\_user} on the same intact memory (the never-granted cells) spends 50 to 178. This grid
+shows no over-forgetting for any defense, because the stub answers these questions from the index
+whether or not the memory is there; the cost of forgetting has to be read from the served-model
+rows.
+
+\pending{R-exact: model rows from p9\_exactness\_enron
+(revocation\_exactness.csv and revocation\_summary.csv); role revocation, the generated corpus and
+the other served models (p9\_exactness, p9\_exactness\_models) in the text; bystanders under
+reclassification from p4\_reclassify; repair cost against session length from p5\_long\_session.}

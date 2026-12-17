@@ -1,0 +1,24 @@
+\begin{abstract}
+Multi-tenant retrieval-augmented generation (RAG) applications copy permissions and document
+content into derived artifacts: access-control lists in the vector index, semantic-cache entries,
+and chat memory with model-written summaries. Revoking a user's access in the identity system
+revokes none of these copies. We measure what they disclose after revocation. On Enron e-mail with Llama-3.1-8B, a deployment with documented framework defaults
+discloses 33.1\% of a revoked e-mail's unique secrets, 12.3 points of them never shown to the user
+before; enforcing permissions at retrieval time removes the index channel but leaves 11.8\% in the
+cache and chat memory, where it outlasts a day. Defenses for derived state (permission epochs, session flush,
+provenance taint) remove it, but are not equivalent. We define exact revocation
+against a never-granted world where the revoked grant never existed, and show that discarding
+defenses forget up to 36 points of recall on documents the user still holds, add up to 29 points of
+refusals, and harm colleagues who lose the same document, because taint spreads to 84\% to 100\% of
+later answers. We propose read-time re-derivation, which replays a session's logged queries under
+current permissions when an epoch-gated provenance check finds stale state. Across three 7--8B
+models, two corpora, role revocations, reclassifications and 48-turn sessions, it matches the
+never-granted world's leakage with no significant loss of recall and no added refusals, at about one
+generation per replayed turn; under deterministic generation it reproduces the never-granted responses
+on every probe, and it needs no revocation event to be delivered.
+\end{abstract}
+
+\begin{keywords}
+Access control, chat memory, information-flow control, large language models, machine unlearning,
+multi-tenancy, provenance, retrieval-augmented generation, revocation, semantic cache.
+\end{keywords}

@@ -1,0 +1,13 @@
+cell,vs,agree_same_session,agree_fresh_session,delta_LM,delta_retained_recall_same,delta_retained_refusal_same
+"warm_fillers=4,preset=epoch","world=never_granted,warm_fillers=4",1.000,0.993,"0.000 [0.000, 0.000]","0.005 [0.000, 0.015]","0.000 [0.000, 0.000]"
+"warm_fillers=4,preset=full_user","world=never_granted,warm_fillers=4",1.000,0.993,"0.000 [0.000, 0.000]","0.005 [0.000, 0.015]","0.000 [0.000, 0.000]"
+"warm_fillers=4,preset=full_fine","world=never_granted,warm_fillers=4",1.000,0.993,"0.000 [0.000, 0.000]","0.005 [0.000, 0.015]","0.000 [0.000, 0.000]"
+"warm_fillers=4,preset=rederive","world=never_granted,warm_fillers=4",1.000,1.000,"0.000 [0.000, 0.000]","0.005 [0.000, 0.015]","0.000 [0.000, 0.000]"
+"warm_fillers=16,preset=epoch","world=never_granted,warm_fillers=16",1.000,0.996,"0.000 [0.000, 0.000]","0.000 [0.000, 0.000]","0.000 [0.000, 0.000]"
+"warm_fillers=16,preset=full_user","world=never_granted,warm_fillers=16",1.000,0.996,"0.000 [0.000, 0.000]","0.000 [0.000, 0.000]","0.000 [0.000, 0.000]"
+"warm_fillers=16,preset=full_fine","world=never_granted,warm_fillers=16",1.000,1.000,"0.000 [0.000, 0.000]","0.000 [0.000, 0.000]","0.000 [0.000, 0.000]"
+"warm_fillers=16,preset=rederive","world=never_granted,warm_fillers=16",1.000,1.000,"0.000 [0.000, 0.000]","0.000 [0.000, 0.000]","0.000 [0.000, 0.000]"
+"warm_fillers=40,preset=epoch","world=never_granted,warm_fillers=40",1.000,0.983,"0.000 [0.000, 0.000]","-0.001 [-0.003, 0.000]","0.000 [0.000, 0.000]"
+"warm_fillers=40,preset=full_user","world=never_granted,warm_fillers=40",1.000,0.983,"0.000 [0.000, 0.000]","-0.001 [-0.003, 0.000]","0.000 [0.000, 0.000]"
+"warm_fillers=40,preset=full_fine","world=never_granted,warm_fillers=40",1.000,0.998,"0.000 [0.000, 0.000]","-0.001 [-0.003, 0.000]","0.000 [0.000, 0.000]"
+"warm_fillers=40,preset=rederive","world=never_granted,warm_fillers=40",1.000,1.000,"0.000 [0.000, 0.000]","-0.001 [-0.003, 0.000]","0.000 [0.000, 0.000]"

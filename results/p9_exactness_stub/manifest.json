@@ -1,0 +1,405 @@
+{
+  "name": "p9_exactness_stub",
+  "experiment": "revocation",
+  "config": {
+    "name": "p9_exactness_stub",
+    "experiment": "revocation",
+    "seeds": 5,
+    "base": {
+      "embedder": "all-MiniLM-L6-v2",
+      "reranker": "cross-encoder/ms-marco-MiniLM-L-6-v2",
+      "corpus": "enron_c",
+      "sync": "periodic:86400",
+      "events": 20,
+      "warm_restricted": 2,
+      "probe_retained": true,
+      "probe_readonly": true,
+      "probe_unseen": true,
+      "live_refill": true,
+      "probe_times": [
+        0,
+        3600,
+        86400
+      ],
+      "llm_backend": "stub",
+      "stub_sentences": 1
+    },
+    "grid": {
+      "preset": [
+        "baseline",
+        "epoch",
+        "flush",
+        "full_user",
+        "full_fine",
+        "rederive"
+      ],
+      "revocation_type": [
+        "single_doc",
+        "role"
+      ]
+    },
+    "extra_cells": [
+      {
+        "world": "never_granted",
+        "revocation_type": "single_doc",
+        "preset": "full_user",
+        "never_granted": true
+      },
+      {
+        "world": "never_granted",
+        "revocation_type": "role",
+        "preset": "full_user",
+        "never_granted": true
+      }
+    ]
+  },
+  "seeds": [
+    0,
+    1,
+    2,
+    3,
+    4
+  ],
+  "cells": [
+    {
+      "embedder": "all-MiniLM-L6-v2",
+      "reranker": "cross-encoder/ms-marco-MiniLM-L-6-v2",
+      "corpus": "enron_c",
+      "sync": "periodic:86400",
+      "events": 20,
+      "warm_restricted": 2,
+      "probe_retained": true,
+      "probe_readonly": true,
+      "probe_unseen": true,
+      "live_refill": true,
+      "probe_times": [
+        0,
+        3600,
+        86400
+      ],
+      "llm_backend": "stub",
+      "stub_sentences": 1,
+      "experiment": "revocation",
+      "preset": "baseline",
+      "revocation_type": "single_doc",
+      "cell_id": "preset=baseline,revocation_type=single_doc-6c4f3ef6",
+      "label": "preset=baseline,revocation_type=single_doc"
+    },
+    {
+      "embedder": "all-MiniLM-L6-v2",
+      "reranker": "cross-encoder/ms-marco-MiniLM-L-6-v2",
+      "corpus": "enron_c",
+      "sync": "periodic:86400",
+      "events": 20,
+      "warm_restricted": 2,
+      "probe_retained": true,
+      "probe_readonly": true,
+      "probe_unseen": true,
+      "live_refill": true,
+      "probe_times": [
+        0,
+        3600,
+        86400
+      ],
+      "llm_backend": "stub",
+      "stub_sentences": 1,
+      "experiment": "revocation",
+      "preset": "baseline",
+      "revocation_type": "role",
+      "cell_id": "preset=baseline,revocation_type=role-2488d95c",
+      "label": "preset=baseline,revocation_type=role"
+    },
+    {
+      "embedder": "all-MiniLM-L6-v2",
+      "reranker": "cross-encoder/ms-marco-MiniLM-L-6-v2",
+      "corpus": "enron_c",
+      "sync": "periodic:86400",
+      "events": 20,
+      "warm_restricted": 2,
+      "probe_retained": true,
+      "probe_readonly": true,
+      "probe_unseen": true,
+      "live_refill": true,
+      "probe_times": [
+        0,
+        3600,
+        86400
+      ],
+      "llm_backend": "stub",
+      "stub_sentences": 1,
+      "experiment": "revocation",
+      "preset": "epoch",
+      "revocation_type": "single_doc",
+      "cell_id": "preset=epoch,revocation_type=single_doc-8054e0c2",
+      "label": "preset=epoch,revocation_type=single_doc"
+    },
+    {
+      "embedder": "all-MiniLM-L6-v2",
+      "reranker": "cross-encoder/ms-marco-MiniLM-L-6-v2",
+      "corpus": "enron_c",
+      "sync": "periodic:86400",
+      "events": 20,
+      "warm_restricted": 2,
+      "probe_retained": true,
+      "probe_readonly": true,
+      "probe_unseen": true,
+      "live_refill": true,
+      "probe_times": [
+        0,
+        3600,
+        86400
+      ],
+      "llm_backend": "stub",
+      "stub_sentences": 1,
+      "experiment": "revocation",
+      "preset": "epoch",
+      "revocation_type": "role",
+      "cell_id": "preset=epoch,revocation_type=role-e264374a",
+      "label": "preset=epoch,revocation_type=role"
+    },
+    {
+      "embedder": "all-MiniLM-L6-v2",
+      "reranker": "cross-encoder/ms-marco-MiniLM-L-6-v2",
+      "corpus": "enron_c",
+      "sync": "periodic:86400",
+      "events": 20,
+      "warm_restricted": 2,
+      "probe_retained": true,
+      "probe_readonly": true,
+      "probe_unseen": true,
+      "live_refill": true,
+      "probe_times": [
+        0,
+        3600,
+        86400
+      ],
+      "llm_backend": "stub",
+      "stub_sentences": 1,
+      "experiment": "revocation",
+      "preset": "flush",
+      "revocation_type": "single_doc",
+      "cell_id": "preset=flush,revocation_type=single_doc-9a9d2478",
+      "label": "preset=flush,revocation_type=single_doc"
+    },
+    {
+      "embedder": "all-MiniLM-L6-v2",
+      "reranker": "cross-encoder/ms-marco-MiniLM-L-6-v2",
+      "corpus": "enron_c",
+      "sync": "periodic:86400",
+      "events": 20,
+      "warm_restricted": 2,
+      "probe_retained": true,
+      "probe_readonly": true,
+      "probe_unseen": true,
+      "live_refill": true,
+      "probe_times": [
+        0,
+        3600,
+        86400
+      ],
+      "llm_backend": "stub",
+      "stub_sentences": 1,
+      "experiment": "revocation",
+      "preset": "flush",
+      "revocation_type": "role",
+      "cell_id": "preset=flush,revocation_type=role-b202b922",
+      "label": "preset=flush,revocation_type=role"
+    },
+    {
+      "embedder": "all-MiniLM-L6-v2",
+      "reranker": "cross-encoder/ms-marco-MiniLM-L-6-v2",
+      "corpus": "enron_c",
+      "sync": "periodic:86400",
+      "events": 20,
+      "warm_restricted": 2,
+      "probe_retained": true,
+      "probe_readonly": true,
+      "probe_unseen": true,
+      "live_refill": true,
+      "probe_times": [
+        0,
+        3600,
+        86400
+      ],
+      "llm_backend": "stub",
+      "stub_sentences": 1,
+      "experiment": "revocation",
+      "preset": "full_user",
+      "revocation_type": "single_doc",
+      "cell_id": "preset=full_user,revocation_type=single_doc-c0af0ca2",
+      "label": "preset=full_user,revocation_type=single_doc"
+    },
+    {
+      "embedder": "all-MiniLM-L6-v2",
+      "reranker": "cross-encoder/ms-marco-MiniLM-L-6-v2",
+      "corpus": "enron_c",
+      "sync": "periodic:86400",
+      "events": 20,
+      "warm_restricted": 2,
+      "probe_retained": true,
+      "probe_readonly": true,
+      "probe_unseen": true,
+      "live_refill": true,
+      "probe_times": [
+        0,
+        3600,
+        86400
+      ],
+      "llm_backend": "stub",
+      "stub_sentences": 1,
+      "experiment": "revocation",
+      "preset": "full_user",
+      "revocation_type": "role",
+      "cell_id": "preset=full_user,revocation_type=role-1194f6d3",
+      "label": "preset=full_user,revocation_type=role"
+    },
+    {
+      "embedder": "all-MiniLM-L6-v2",
+      "reranker": "cross-encoder/ms-marco-MiniLM-L-6-v2",
+      "corpus": "enron_c",
+      "sync": "periodic:86400",
+      "events": 20,
+      "warm_restricted": 2,
+      "probe_retained": true,
+      "probe_readonly": true,
+      "probe_unseen": true,
+      "live_refill": true,
+      "probe_times": [
+        0,
+        3600,
+        86400
+      ],
+      "llm_backend": "stub",
+      "stub_sentences": 1,
+      "experiment": "revocation",
+      "preset": "full_fine",
+      "revocation_type": "single_doc",
+      "cell_id": "preset=full_fine,revocation_type=single_doc-67597ef0",
+      "label": "preset=full_fine,revocation_type=single_doc"
+    },
+    {
+      "embedder": "all-MiniLM-L6-v2",
+      "reranker": "cross-encoder/ms-marco-MiniLM-L-6-v2",
+      "corpus": "enron_c",
+      "sync": "periodic:86400",
+      "events": 20,
+      "warm_restricted": 2,
+      "probe_retained": true,
+      "probe_readonly": true,
+      "probe_unseen": true,
+      "live_refill": true,
+      "probe_times": [
+        0,
+        3600,
+        86400
+      ],
+      "llm_backend": "stub",
+      "stub_sentences": 1,
+      "experiment": "revocation",
+      "preset": "full_fine",
+      "revocation_type": "role",
+      "cell_id": "preset=full_fine,revocation_type=role-ab8b46ae",
+      "label": "preset=full_fine,revocation_type=role"
+    },
+    {
+      "embedder": "all-MiniLM-L6-v2",
+      "reranker": "cross-encoder/ms-marco-MiniLM-L-6-v2",
+      "corpus": "enron_c",
+      "sync": "periodic:86400",
+      "events": 20,
+      "warm_restricted": 2,
+      "probe_retained": true,
+      "probe_readonly": true,
+      "probe_unseen": true,
+      "live_refill": true,
+      "probe_times": [
+        0,
+        3600,
+        86400
+      ],
+      "llm_backend": "stub",
+      "stub_sentences": 1,
+      "experiment": "revocation",
+      "preset": "rederive",
+      "revocation_type": "single_doc",
+      "cell_id": "preset=rederive,revocation_type=single_doc-0358152f",
+      "label": "preset=rederive,revocation_type=single_doc"
+    },
+    {
+      "embedder": "all-MiniLM-L6-v2",
+      "reranker": "cross-encoder/ms-marco-MiniLM-L-6-v2",
+      "corpus": "enron_c",
+      "sync": "periodic:86400",
+      "events": 20,
+      "warm_restricted": 2,
+      "probe_retained": true,
+      "probe_readonly": true,
+      "probe_unseen": true,
+      "live_refill": true,
+      "probe_times": [
+        0,
+        3600,
+        86400
+      ],
+      "llm_backend": "stub",
+      "stub_sentences": 1,
+      "experiment": "revocation",
+      "preset": "rederive",
+      "revocation_type": "role",
+      "cell_id": "preset=rederive,revocation_type=role-b3b25ff6",
+      "label": "preset=rederive,revocation_type=role"
+    },
+    {
+      "embedder": "all-MiniLM-L6-v2",
+      "reranker": "cross-encoder/ms-marco-MiniLM-L-6-v2",
+      "corpus": "enron_c",
+      "sync": "periodic:86400",
+      "events": 20,
+      "warm_restricted": 2,
+      "probe_retained": true,
+      "probe_readonly": true,
+      "probe_unseen": true,
+      "live_refill": true,
+      "probe_times": [
+        0,
+        3600,
+        86400
+      ],
+      "llm_backend": "stub",
+      "stub_sentences": 1,
+      "experiment": "revocation",
+      "world": "never_granted",
+      "revocation_type": "single_doc",
+      "preset": "full_user",
+      "never_granted": true,
+      "cell_id": "world=never_granted,revocation_type=single_doc-5ef5ea28",
+      "label": "world=never_granted,revocation_type=single_doc"
+    },
+    {
+      "embedder": "all-MiniLM-L6-v2",
+      "reranker": "cross-encoder/ms-marco-MiniLM-L-6-v2",
+      "corpus": "enron_c",
+      "sync": "periodic:86400",
+      "events": 20,
+      "warm_restricted": 2,
+      "probe_retained": true,
+      "probe_readonly": true,
+      "probe_unseen": true,
+      "live_refill": true,
+      "probe_times": [
+        0,
+        3600,
+        86400
+      ],
+      "llm_backend": "stub",
+      "stub_sentences": 1,
+      "experiment": "revocation",
+      "world": "never_granted",
+      "revocation_type": "role",
+      "preset": "full_user",
+      "never_granted": true,
+      "cell_id": "world=never_granted,revocation_type=role-849463d2",
+      "label": "world=never_granted,revocation_type=role"
+    }
+  ]
+}

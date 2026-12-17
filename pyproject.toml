@@ -24,6 +24,8 @@ dev = ["pytest>=8"]
 # scripts/real_stack_demo.py only (needs Redis 8 and Ollama).
 demo = ["langchain==1.4.7", "langgraph==1.2.17", "langchain-ollama==1.1.0", "langchain-core==1.7.0",
         "redisvl==0.28.0"]
+# guard/ (Afterimage Guard): the demo stack plus the HTTP front.
+guard = [{include-group = "demo"}, "fastapi>=0.115", "uvicorn>=0.30"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

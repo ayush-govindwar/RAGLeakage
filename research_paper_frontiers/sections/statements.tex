@@ -1,0 +1,49 @@
+\section*{Data availability statement}
+The original contributions presented in the study are publicly available. The testbed, the corpus
+generator and the Enron corpus builder, every experiment configuration, the analysis output of every
+run, the analysis scripts, the Guard prototype and the scripts that produce every table and figure can
+be found in the GitHub repository at \url{https://github.com/Mohit-Talgotra/RAGLeakage}. The raw
+per-query run logs (about 3.7\,GB) are available from the corresponding author on request. The study also analyzed
+publicly available datasets: the Enron e-mail corpus \citep{klimt2004enron} and the EnronQA benchmark
+\citep{ryan2025enronqa}.
+
+\section*{Ethics statement}
+Ethical review and approval were not required for this study because it analyzed only publicly
+available, previously released data and involved no human participants. The Enron e-mail corpus was
+released during a United States federal investigation and is widely used in research; we collected no
+new personal data, and the canary sentences inserted into restricted e-mails are random codes. The
+real-stack check and the Guard prototype ran in a local test deployment on the authors' machine and
+touched no third-party systems. The leaks we report exploit no software vulnerability: they follow
+from how an application combines documented, configurable components, and the defenses we evaluate
+are changes an application can make.
+
+\section*{Author contributions}
+AAG: Conceptualization, Methodology, Software, Investigation, Formal analysis, Data curation,
+Visualization, Writing -- original draft, Writing -- review \& editing. VC: Conceptualization,
+Methodology, Software, Investigation, Formal analysis, Data curation, Visualization, Writing --
+original draft, Writing -- review \& editing. MT: Conceptualization, Methodology, Software,
+Investigation, Formal analysis, Data curation, Visualization, Writing -- original draft, Writing --
+review \& editing. BKR: Supervision, Validation, Writing -- review \& editing. SA: Conceptualization,
+Supervision, Project administration, Writing -- review \& editing.
+
+\section*{Funding}
+The author(s) declared that financial support was not received for this work and/or its publication.
+
+\section*{Acknowledgments}
+The authors used Claude Opus 5.5 (Anthropic, accessed through Claude Code, December 2026) to draft
+and edit the manuscript text, to write analysis and figure scripts, and to cross-check the reported
+numbers and references against the experiment outputs and the cited sources. The authors reviewed,
+edited and verified all content and take full responsibility for it.
+
+\section*{Conflict of interest}
+The author(s) declared that this work was conducted in the absence of any commercial or financial
+relationships that could be construed as a potential conflict of interest.
+
+\section*{Generative AI statement}
+The author(s) declared that Generative AI was used in the creation of this manuscript. Claude Opus 5.5
+(Anthropic), accessed through Claude Code, was used to draft and edit the manuscript text, to write
+analysis and figure scripts, and to cross-check the reported numbers and references against the
+experiment outputs and the cited sources. The open-weight language models Llama-3.1-8B, Qwen2.5-7B,
+Granite-3.3-8B and Qwen2.5-3B are objects of study in this work, and Llama-3.1-8B also wrote the
+question rewordings used as probes; their use is described in \cref{sec:method}. The authors reviewed,
+edited and verified all content and take full responsibility for it.

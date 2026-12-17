@@ -1,6 +1,6 @@
 # Eager hooks miss events (re-audit N4): 5% of webhooks to the index and 5% of the cache and
 # memory revocation hooks are lost. Read-time checks (epoch, full's lazy check) cannot miss an
-# event; flush can.
+# event; flush can. rederive is read-time too, so it must stay at zero.
 name: p4_lossy_hooks
 experiment: revocation
 seeds: 5
@@ -20,5 +20,5 @@ base:
   llm_model: llama3.1:8b
   summarizer: llm
 grid:
-  preset: [flush, epoch, full, full_user]
+  preset: [flush, epoch, full, full_user, rederive]
   revocation_type: [single_doc, role]

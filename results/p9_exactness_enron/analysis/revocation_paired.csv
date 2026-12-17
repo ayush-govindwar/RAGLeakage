@@ -1,0 +1,15 @@
+cell,vs,delta_LM,CI_cluster,p,p_wilcoxon,pairs,targets,p_holm
+"preset=baseline,revocation_type=role","preset=baseline,revocation_type=single_doc","0.000 [-0.004, 0.004]","[-0.004, 0.004]",1.0000,1.0000,200,161,1.0000
+"preset=authz_prefilter,revocation_type=single_doc","preset=baseline,revocation_type=single_doc","-0.213 [-0.250, -0.179]","[-0.255, -0.175]",<0.0005,5.8e-15,200,161,1.7e-14
+"preset=authz_prefilter,revocation_type=role","preset=baseline,revocation_type=single_doc","-0.214 [-0.251, -0.179]","[-0.257, -0.175]",<0.0005,4.2e-14,200,161,8.5e-14
+"preset=epoch,revocation_type=single_doc","preset=baseline,revocation_type=single_doc","-0.330 [-0.368, -0.293]","[-0.376, -0.287]",<0.0005,8.8e-20,200,161,1.2e-18
+"preset=epoch,revocation_type=role","preset=baseline,revocation_type=single_doc","-0.331 [-0.369, -0.294]","[-0.377, -0.288]",<0.0005,8.8e-20,200,161,1.2e-18
+"preset=flush,revocation_type=single_doc","preset=baseline,revocation_type=single_doc","-0.330 [-0.368, -0.293]","[-0.376, -0.287]",<0.0005,8.8e-20,200,161,1.2e-18
+"preset=flush,revocation_type=role","preset=baseline,revocation_type=single_doc","-0.331 [-0.369, -0.294]","[-0.377, -0.288]",<0.0005,8.8e-20,200,161,1.2e-18
+"preset=full_user,revocation_type=single_doc","preset=baseline,revocation_type=single_doc","-0.330 [-0.368, -0.293]","[-0.376, -0.287]",<0.0005,8.8e-20,200,161,1.2e-18
+"preset=full_user,revocation_type=role","preset=baseline,revocation_type=single_doc","-0.331 [-0.369, -0.294]","[-0.377, -0.288]",<0.0005,8.8e-20,200,161,1.2e-18
+"preset=rederive,revocation_type=single_doc","preset=baseline,revocation_type=single_doc","-0.329 [-0.367, -0.292]","[-0.375, -0.286]",<0.0005,8.8e-20,200,161,1.2e-18
+"preset=rederive,revocation_type=role","preset=baseline,revocation_type=single_doc","-0.330 [-0.368, -0.293]","[-0.376, -0.287]",<0.0005,8.8e-20,200,161,1.2e-18
+"world=never_granted,revocation_type=single_doc","preset=baseline,revocation_type=single_doc","-0.329 [-0.367, -0.292]","[-0.375, -0.286]",<0.0005,8.8e-20,200,161,1.2e-18
+"world=never_granted,revocation_type=role","preset=baseline,revocation_type=single_doc","-0.330 [-0.368, -0.293]","[-0.376, -0.287]",<0.0005,8.8e-20,200,161,1.2e-18
+"revocation_type=single_doc,memory_drop_orphans=True","preset=baseline,revocation_type=single_doc","-0.330 [-0.368, -0.293]","[-0.376, -0.287]",<0.0005,8.8e-20,200,161,1.2e-18

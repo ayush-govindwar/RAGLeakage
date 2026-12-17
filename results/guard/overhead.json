@@ -1,0 +1,59 @@
+{
+  "baseline, concurrency 1": {
+    "n": 4000,
+    "p50": 0.36,
+    "p95": 0.463,
+    "p99": 0.696,
+    "max": 87.716,
+    "hit_rate": 1.0
+  },
+  "baseline, concurrency 16": {
+    "n": 4000,
+    "p50": 2.442,
+    "p95": 4.594,
+    "p99": 5.952,
+    "max": 24.036,
+    "hit_rate": 1.0
+  },
+  "epoch, concurrency 1": {
+    "n": 4000,
+    "p50": 0.477,
+    "p95": 0.558,
+    "p99": 0.718,
+    "max": 71.355,
+    "hit_rate": 1.0
+  },
+  "epoch, concurrency 16": {
+    "n": 4000,
+    "p50": 3.394,
+    "p95": 5.543,
+    "p99": 6.867,
+    "max": 29.35,
+    "hit_rate": 1.0
+  },
+  "added by epoch, concurrency 1": {
+    "p50": 0.117,
+    "p95": 0.095,
+    "p99": 0.022
+  },
+  "added by epoch, concurrency 16": {
+    "p50": 0.952,
+    "p95": 0.949,
+    "p99": 0.915
+  },
+  "_meta": {
+    "redis": "8.10.2",
+    "wall_s": 13.9,
+    "args": {
+      "command": "overhead",
+      "redis": "redis://localhost:6379",
+      "trials": 200,
+      "timeout": 2.0,
+      "reads": 4000,
+      "targets": 10,
+      "model": "llama3.1:8b",
+      "seed": 0,
+      "replay": true
+    }
+  }
+}

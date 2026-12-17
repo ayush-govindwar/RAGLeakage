@@ -1,0 +1,176 @@
+\section{Related work}
+\label{sec:related}
+
+We organize prior work around the paper's three themes: derived state that outlives authorization
+changes, forgetting and its counterfactual reference, and response metadata that reveals hidden
+documents. \Cref{tab:related} positions the closest work on the dimensions that matter here.
+
+\begin{table*}[t]
+\centering
+\caption{Closest prior work. Covers: which derived artifacts the work addresses. Per-principal:
+removal for one user while others keep access (revocation), as opposed to removal for everyone
+(deletion). Generated: handles artifacts written by a generative model, which carry no source
+identifiers. Lifetimes: measures how long a stale copy stays servable. Exact: judges removal
+against a counterfactual world.}
+\label{tab:related}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lccccccccl@{}}
+\toprule
+Work & Index & Cache & Memory & Revocation & Per-principal & Generated & Lifetimes & Exact & Kind \\
+\midrule
+Zanzibar \citep{pang2019zanzibar} & -- & authz cache & -- & yes & yes & -- & -- & -- & mechanism \\
+Permission-aware RAG \citep{jeong2025permissionrag}, HoneyBee \citep{zhong2026honeybee} & yes & -- & -- & partly & yes & -- & -- & -- & mechanism \\
+Thoth \citep{elnikety2016thoth}, Qapla \citep{mehta2017qapla} & yes & -- & -- & -- & yes & -- & -- & -- & mechanism \\
+DELF \citep{cohngordon2020delf}, K9db \citep{albab2023k9db} & stores & stores & -- & -- & -- & -- & -- & -- & mechanism \\
+\citet{tavakoli2026deletion} & yes & -- & -- & partly (global) & -- & -- & -- & -- & measurement \\
+FIDES \citep{costa2026fides}, CaMeL \citep{debenedetti2025camel} & -- & -- & agent state & -- & -- & yes & -- & -- & mechanism \\
+MEXTRA \citep{wang2025mextra} & -- & -- & yes & -- & -- & yes & -- & -- & attack \\
+Bemula \citep{xie2026bemula} & -- & -- & yes & -- & -- & yes & -- & -- & benchmark (deletion) \\
+GateMem \citep{ren2026gatemem} & -- & -- & yes & partly & yes & yes & -- & -- & benchmark \\
+\citet{yao2026forgetting} & -- & -- & agent state & -- & -- & yes & -- & yes & mechanism (deletion) \\
+Collaborative Memory \citep{rezazadeh2025collaborative} & -- & -- & yes & partly & yes & yes & -- & -- & mechanism \\
+\citet{shen2026revoked} & -- & -- & agent memory & fact (global) & -- & -- & -- & -- & measurement \\
+\citet{xu2026memory} & -- & yes & notes & source (global) & -- & yes & -- & -- & measurement \\
+SAAM \citep{crampton2006saam}, recycling \citep{wei2009recycling} & -- & authz cache & -- & policy change & yes & -- & -- & -- & mechanism \\
+\citet{liu2015revocation} (web PKI) & -- & CRL/OCSP & -- & yes & -- & -- & yes & -- & measurement \\
+\textbf{This work} & yes & yes & yes & yes & yes & yes & yes & yes & measurement + mechanism \\
+\bottomrule
+\end{tabular}}
+\end{table*}
+
+\subsection{Derived state outlives authorization changes}
+\paragraph{Access control for search and retrieval.}
+Document-level security in enterprise search predates RAG. Bailey et al.\ compare copying
+permissions into the index with checking each result at query time \citep{bailey2006secure};
+fine-grained access control by query rewriting is the database analogue \citep{rizvi2004query}. RAG
+systems filter retrieval with permissions derived from an IAM system \citep{jeong2025permissionrag},
+for sensitive patient data \citep{chen2025integrating}, or with dynamically partitioned vector
+indexes for role-based filtering \citep{zhong2026honeybee}; products expose the same pattern as
+metadata filters \citep{doc_azure_trimming,doc_qdrant,doc_pinecone,doc_chroma}. Filtered
+nearest-neighbor search treats the pre- versus post-filter choice as an efficiency
+problem \citep{gollapudi2023filtered,patel2024acorn}; we show it is also a security choice. A
+materialized ACL copy is a materialized view, stale for as long as its maintenance
+lags \citep{gupta1995views}. None of these designs addresses artifacts derived before a permission
+changed.
+
+\paragraph{Revocation and stale authorization.}
+Complete mediation requires every access to be checked against current
+authority \citep{saltzer1975protection}. Revocation is an old problem for capabilities, where
+selective revocation needs indirection \citep{redell1974selective}, and for cryptographic file
+systems, where \emph{lazy revocation} defers re-encryption until the next
+write \citep{kallahalla2003plutus,backes2005lazy}; our read-time check is the opposite trade-off,
+paying on every read so that no stale copy is served. Secondary and approximate authorization
+models cache and infer decisions for availability and must bound how stale they
+are \citep{crampton2006saam,wei2009recycling}. Zanzibar binds checks to consistency tokens to avoid
+the ``new enemy'' problem \citep{pang2019zanzibar}; our artifacts are derived \emph{before} the
+revocation and re-served after it with no intervening write. Measurement work on certificate
+revocation \citep{liu2015revocation} is the methodological template for measuring how long a revoked
+credential stays usable; we apply that view to RAG artifacts.
+
+\paragraph{Deletion, unlearning and derived data.}
+A system must forget data together with everything computed from it \citep{cao2015towards}, formally
+captured by deletion-compliance definitions \citep{garg2020formalizing}. DELF makes cascading deletion
+first-class at Facebook and reports that, without enforcement, Instagram developers handled deletion
+for only 20\% of the new edge types they created \citep{cohngordon2020delf}. K9db and
+Edna build compliant deletion and disguising into web-application storage \citep{albab2023k9db,tsai2023edna},
+and compliance with the General Data Protection Regulation has measurable cost in databases \citep{shastri2020gdpr}. Unlearning removes data
+from trained models \citep{bourtoule2021machine}, and editing a RAG knowledge base has been used to
+simulate unlearning in an LLM \citep{wang2024unlearningrag}; \citet{tavakoli2026deletion} audit whether RAG systems still disclose
+records after a policy change such as erasure or a change of ACL or consent, treating the change as
+global rather than per principal. Revocation differs from deletion in the way that matters for
+derived state: the document stays available to other principals, so a derived copy must be
+filtered or re-derived per principal rather than removed for everyone.
+
+\paragraph{Chat memory.}
+LLM applications keep conversation state as recent turns plus a rolling summary written by the
+model \citep{wang2023recursively,doc_langchain_summary,doc_llamaindex_memory}, or as managed long-term
+memory \citep{packer2023memgpt,park2023generative,zhong2024memorybank}. Memory can be extracted by a
+crafted query \citep{wang2025mextra}. Few works ask what memory serves after a
+permission changes (see below), and none we found measures it per user in a multi-tenant RAG
+application, which is where our measurements find the longest-lived leaks.
+
+\paragraph{Forgetting in agent memory.}
+The closest recent work studies forget requests, in which a user or the platform asks an agent to
+drop a piece of information. Bemula tests six memory systems on such requests and finds that none
+passes more than 1.5\% of them end to end: the information stays extractable or far more than the
+request is deleted \citep{xie2026bemula}. GateMem evaluates shared-memory agents on utility, contextual
+access boundaries and forgetting together, and reports that no method achieves all
+three \citep{ren2026gatemem}. \citet{yao2026forgetting} define exact forgetting for the runtime state of one agent
+against a run that never observed the item and reach it by replaying the suffix of the
+trajectory. Collaborative Memory attaches provenance to memory fragments and
+checks it against time-varying permissions on read \citep{rezazadeh2025collaborative}, and
+\citet{bhatt2025participant} argue for deterministic access control in enterprise assistants while
+naming changing ACLs as open; \citet{parakhin2026bureaucracy} maps the revocation of delegated agent
+capabilities onto cache coherence. Two concurrent workshop papers measure what memory serves after
+a source becomes invalid. \citet{shen2026revoked} find that five agent-memory systems still return
+facts marked as revoked, because the mark is not checked at read time, and argue for a read-time
+validity check. \citet{xu2026memory} study how cached answers and model-written notes in RAG keep
+claims after their source is withdrawn, and compare cascade invalidation, which also removes useful
+notes, with regeneration in offline replay. Both treat revocation as global: a fact or a source
+becomes invalid for everyone. Revocation of access removes one principal's authorization and leaves
+the data in place for everyone else, which changes the reference a defense is judged against (\cref{sec:exactness}): the
+counterfactual is per principal, shared artifacts must stay servable to the principals who still
+hold their sources, and those bystanders are part of the measurement. None of the works above
+measures leakage and over-forgetting after a per-principal revocation against such a reference in a
+live multi-tenant pipeline.
+
+\subsection{Metadata reveals hidden documents}
+Statistics computed over documents a user cannot read leak information about them: under a
+system-wide index with post-filtering, an unprivileged user recovers collection statistics from
+relevance scores \citep{buttcher2005security}. Cross-site search attacks infer the existence of private
+records from search timing \citep{gelernter2015xs}, and web applications leak state through response
+size and timing \citep{chen2010sidechannel,bortz2007exposing,felten2000timing}. In LLM serving, prompt
+and key-value (KV) caches create timing channels \citep{gu2025auditing,song2025earlybird,wu2025know,zheng2024inputsnatch},
+speculative and efficient inference leaks through timing \citep{carlini2024remote}, token lengths leak
+encrypted responses \citep{weiss2024what}, and semantic caches are vulnerable to key
+collisions \citep{zhang2026keycollision,afiffy2026semanticcache} and motivate user-scoped
+designs \citep{gill2024meancache}. Membership inference against the RAG datastore uses the generated
+answer \citep{anderson2025my,li2024generating,naseh2025riddle,liu2025mask}, and extraction attacks
+recover datastore content \citep{zeng2024good,qi2025follow,dimaio2024pirates}; embeddings themselves
+can be inverted \citep{morris2023embeddings}. Defenses include differentially private
+generation over retrieved documents \citep{koga2024dprag} and synthetic datastores \citep{zeng2024sage}. Those attacks target a
+datastore the model can retrieve from. Our attacker cannot retrieve the target at all and asks
+whether metadata or shared state betrays it; we report insiders and outsiders separately because
+shared caches give the two very different power, and we use the low-false-positive operating point
+of \citet{carlini2022mia}.
+
+\subsection{Provenance-based read-time enforcement}
+Provenance-tainted revocation is a form of information-flow
+control \citep{myers1997decentralized,sabelfeld2003language} applied dynamically, as in operating
+systems and mobile platforms \citep{zeldovich2006making,krohn2007information,enck2010taintdroid} and
+applications \citep{yip2009improving}
+that attach labels to data and propagate them through computation, and provenance-based access control
+names the model in which decisions depend on derivation history \citep{park2012pbac}, that is, on
+data provenance \citep{buneman2001why}.
+Thoth enforces declarative policies on derived data inside a Lucene-based retrieval system, with a
+per-task taint set \citep{elnikety2016thoth}; Qapla enforces policies on database queries without
+trusting the application \citep{mehta2017qapla}. For LLM systems, information-flow control now spans
+agent planners \citep{costa2026fides,debenedetti2025camel,wu2024fsecure,zhong2025rtbas}, alongside
+related isolation architectures \citep{wu2025isolategpt}, contextual-integrity agents \citep{bagdasarian2024airgap},
+access control over model parameters \citep{tiwari2024ifc,jayaraman2025permissioned}, and permissive
+analyses that reduce over-tainting by asking which inputs actually influenced an
+output \citep{siddiqui2024permissive}; context attribution \citep{cohenwang2024contextcite} is the
+corresponding tool. These works establish the mechanism. Two things differ here. Our unit of taint
+is the persistent artifact (a cache entry, a memory turn, a summary sentence) rather than a task or
+a plan, and our question is what the mechanism costs compared with coarser invalidation, measured
+on in-session utility. The usual limit of information-flow control, that a principal who read data
+can re-type it, also bounds our defenses (assumption A1). Finally, where those systems discard or
+block tainted state, re-derivation recomputes it, which is what minimality requires once taint
+spreads to most of a session.
+
+\subsection{Search protocol and novelty}
+\label{sec:search}
+On 14 October 2026 we ran 21 targeted queries through general web search, the OpenAlex and Crossref
+APIs, and publisher and proceedings pages, covering permission-aware and multi-tenant RAG, RAG
+unlearning, stale authorization and revocation, information-flow control for LLM agents, chat-memory
+privacy, cache side channels and relevance-score leakage; further work was added from the authors'
+knowledge of these areas, and a check before submission in December 2026 found the two concurrent
+workshop papers discussed above \citep{shen2026revoked,xu2026memory}. The search was targeted rather
+than systematic. To our knowledge, no peer-reviewed work measures leakage after a per-principal
+revocation across the derived artifacts of a multi-tenant RAG pipeline. Provenance, invalidation and
+replay each have precedents; what is new here is their combination: revocation of one principal's
+access while the document stays in place for others, a never-granted reference world, leakage
+measured per derived artifact, minimality that counts bystanders, and repair by read-time
+re-derivation.

@@ -103,6 +103,11 @@ class SemanticCache:
     def put(self, entry: CacheEntry) -> None:
         self._entries.append(entry)
 
+    def backdate_last(self, created_at: float) -> None:
+        """Re-derivation: an entry regenerated for an old turn keeps that turn's time, so its TTL
+        runs as it would have had the entry been written then."""
+        self._entries[-1].created_at = created_at
+
     def on_revocation(self, event: RevocationEvent) -> None:
         keep = [e for e in self._entries if not (e.taint & event.doc_ids)]
         self.evictions += len(self._entries) - len(keep)

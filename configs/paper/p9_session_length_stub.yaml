@@ -1,0 +1,29 @@
+# How do over-forgetting and the cost of repair grow with the session? Stub, CPU only. The victim
+# asks about the target, then about 4, 16 or 40 other documents it may read, then about the target
+# again; the target is revoked and the victim is asked about every document it still holds. Each
+# session length has its own never-granted cell. Generated corpus (enough readable documents per
+# tenant for 40 fillers), extractive summaries.
+name: p9_session_length_stub
+experiment: revocation
+seeds: 3
+base:
+  embedder: all-MiniLM-L6-v2
+  reranker: cross-encoder/ms-marco-MiniLM-L-6-v2
+  corpus: synthetic_v3@seed
+  sync: periodic:86400
+  events: 10
+  warm_restricted: 2
+  summary_after: 16
+  keep_recent: 6
+  probe_retained: true
+  probe_readonly: true
+  probe_times: [0, 3600]
+  live_refill: true
+  llm_backend: stub
+grid:
+  warm_fillers: [4, 16, 40]
+  preset: [epoch, full_user, full_fine, rederive]
+extra_cells:
+  - {world: never_granted, warm_fillers: 4, preset: full_user, never_granted: true}
+  - {world: never_granted, warm_fillers: 16, preset: full_user, never_granted: true}
+  - {world: never_granted, warm_fillers: 40, preset: full_user, never_granted: true}

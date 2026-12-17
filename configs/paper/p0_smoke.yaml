@@ -20,5 +20,9 @@ base:
   probe_times: [0, 3600, 86400]
   llm_backend: stub
 grid:
-  preset: [baseline, baseline_shared, epoch, flush, full, full_user, full_fine]
+  preset: [baseline, baseline_shared, epoch, flush, full, full_user, full_fine, rederive]
   revocation_type: [single_doc, mover, reclassify]
+extra_cells:
+  - {world: never_granted, revocation_type: single_doc, preset: full_user, never_granted: true}
+  - {world: never_granted, revocation_type: mover, preset: full_user, never_granted: true}
+  - {world: never_granted, revocation_type: reclassify, preset: full_user, never_granted: true}

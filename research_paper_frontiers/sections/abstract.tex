@@ -1,0 +1,28 @@
+\textbf{Introduction:} Multi-tenant retrieval-augmented generation (RAG) applications copy permissions
+and document content into derived artifacts: access-control lists in the vector index, semantic-cache
+entries, and chat memory with model-written summaries. Revoking a user's access in the identity system
+revokes none of these copies, and defenses for them are usually judged by whether they stop leakage, not
+by what else they destroy.
+
+\textbf{Methods:} We define exact revocation against a never-granted world, the same history in which
+the revoked grant never existed, and measure leakage, lost recall, added refusals and response
+agreement against it on paired events. We propose read-time re-derivation, which replays a session's
+logged queries under current permissions when an epoch-gated provenance check finds stale state. We
+evaluate 86 configurations and 15,600 revocation events with three served open-weight models of 7--8
+billion parameters on Enron e-mail and a generated corpus, and confirm the main leaks on unmodified
+LangChain, Chroma and RedisVL components.
+
+\textbf{Results:} Under documented framework defaults, a revoked user recovers 33.1\% of an Enron
+e-mail's unique secrets; enforcing permissions at retrieval time leaves 11.8\% in the cache and chat
+memory, and the memory part outlasts a day. Permission epochs, session flush and provenance taint remove this
+leakage, but they forget up to 35 points of recall on documents the user still holds, add up to 29
+points of refusals and harm colleagues who lose the same document, because taint spreads to 84\% to
+100\% of later answers. Re-derivation matches the never-granted world's leakage with no significant
+loss of recall in any of nine settings and no significant change in refusals, at about one generation per replayed
+turn. Under deterministic generation it reproduces the never-granted responses on all 8,712 probes,
+and it needs no revocation event to be delivered.
+
+\textbf{Discussion:} Revocation in large language model applications is a consistency property of every derived copy,
+and defenses should be judged against the never-granted world for over-forgetting as well as for
+leakage. Re-derivation shows that exact revocation is achievable at a cost paid only when a
+revocation touches a session.

@@ -1,0 +1,62 @@
+\section{Discussion}
+\label{sec:discussion}
+
+\subsection{Implications}
+\label{sec:implications}
+
+\paragraph{Revocation is a property of every copy.}
+Each derived artifact heals on its own schedule: the index at the next synchronization, the cache at
+its TTL, and chat memory only when the session is discarded. Fixing one propagation path therefore
+leaves the others open. Retrieval-time enforcement is the clearest case. It is correct for the
+artifact it owns, it removes all new disclosure, and it still leaves a third of the leakage in place
+on Enron, most of it in state that no retrieval check ever sees. Any design review of a RAG
+application should list its derived artifacts and, for each, the mechanism that keeps it consistent
+with the IAM.
+
+\paragraph{Soundness is cheap; minimality is the real requirement.}
+Once reads are checked against the IAM and revocation events are delivered, every defense we
+evaluated reached the judge's floor. The
+difference between them lies entirely in what they destroy, and that difference is large: up to
+35 points of the user's recall on documents it still holds, up to 29 points of added refusals, and a
+comparable loss for every colleague caught in a reclassification. These costs fall on legitimate
+work, and they appear with every generator we tested, as lost recall or as refusals, so they matter most for
+the assistants that are most useful. We therefore suggest that defenses for derived state be
+evaluated against the never-granted world, not only for leakage.
+
+\paragraph{Why taint does not save discarding.}
+Provenance taint is the classic tool for removing only what derives from a source, and its failure
+here is structural rather than an implementation detail. Taint is sound only if it covers every
+input that could have influenced an output, and a chat prompt contains the whole conversation. Unless
+the generator can say which memory items it used, an answer inherits the taint of everything before
+it; we measured that 84\% to 100\% of later answers do. Context
+attribution \citep{cohenwang2024contextcite} and permissive information-flow
+analysis \citep{siddiqui2024permissive} could narrow taint, but each needs its own soundness argument.
+Re-derivation sidesteps the problem: it uses taint only as a trigger, where over-approximation costs
+a replay rather than lost content.
+
+\paragraph{The cost of exactness.}
+A rebuild costs about one generation per logged turn, once per session and revocation. Revocations
+are rare compared with queries, so the amortized cost is low, but the request that triggers a rebuild
+waits for it; a deployment can rebuild in the background when the revocation event arrives and fall
+back to the read-time trigger only for sessions whose event was lost. Because the trigger is the
+staleness check on the next request, several revocations before that request cost one rebuild, not
+one each. A production implementation should build the new session beside the old one and swap it in
+atomically, so that concurrent requests of the session wait on a single rebuild and a failed rebuild
+leaves the stale session refused rather than half-built. Replaying only the suffix after
+the first tainted turn lowers the cost further for documents discussed late in a session, and that
+suffix is also the worst-case lower bound for exact methods without token-level
+attribution \citep{yao2026forgetting}. Where even that is too
+expensive, the epoch is a sound fallback whose over-forgetting is now quantified.
+
+\paragraph{Practical guidance.}
+From what we measured: scope semantic caches per user or check every hit against the live IAM;
+enforce revocation on read rather than relying on delivered events; add a live refill to any live
+check on a stale index; treat tool outputs kept in agent memory as copies of their source documents;
+filter by ACL before scoring and never expose scores of withheld candidates; and keep per-session
+query logs, which make exact repair possible.
+
+\paragraph{Beyond chat memory.}
+The same reference applies to any state an LLM application derives from documents under
+access control: agent scratchpads, long-term memory stores, fine-tuning sets built from
+conversations, and caches of tool results. Re-derivation extends to those whose inputs can be
+replayed without side effects.

@@ -1,0 +1,101 @@
+\subsection{Exact revocation}
+\label{sec:exactness}
+
+Leakage alone cannot rank defenses that all reach zero. Dropping every derived artifact of a user
+whenever anything is revoked is safe and useless; a defense must also be judged on how much it
+forgets beyond what the revocation requires, for the revoked user and for everyone else. This
+section defines the reference against which both directions are measured.
+
+\subsubsection{The never-granted world}
+\label{sec:never-granted}
+
+Let $\omega$ be a trace of operations on the application: queries by all principals, document
+updates and changes to the IAM. Let $g=(u,d)$ be a grant that $\omega$ revokes at time $t_r$. The
+\emph{never-granted world} $\Ng$ is the same trace in which $g$ never existed: the IAM denies $u$
+access to $d$ from the start, nothing happens at $t_r$, and every other principal's permissions,
+every document and every query are unchanged. For a role removal or a reclassification, $g$ stands
+for the set of grants the change removes.
+
+\begin{definition}[Exact revocation]
+\label{def:exact}
+An application revokes $g$ \emph{exactly} if, for every query in $\omega$ issued after $t_r$ by any
+principal, its response has the same distribution as the response to that query in $\Ng$. With a
+deterministic generator the two responses are equal.
+\end{definition}
+
+The definition has three consequences, which our measurements separate.
+\begin{itemize}
+\item \emph{Soundness}: nothing derived from $d$ reaches $u$ after $t_r$, since nothing derived from
+$d$ ever reached $u$ in $\Ng$. This is stronger than a content invariant, because it also excludes
+influence that carries no literal content of $d$, such as an answer that is worded differently
+because $d$ was once in the prompt.
+\item \emph{Minimality}: everything $u$ derived from documents it still holds is kept.
+\item \emph{Bystander invariance}: principals other than $u$ are answered as before, including
+those who still hold $d$ and, under reclassification, those who lost $d$ alongside $u$ are
+answered as in a world in which they never held it.
+\end{itemize}
+
+The definition is the access-control counterpart of the reference used for deletion and machine
+unlearning: a system that has deleted an item should be in the state it would have reached had
+the item never been inserted \citep{garg2020formalizing,bourtoule2021machine}, and
+\citet{yao2026forgetting} apply that reference to the runtime state of a single LLM agent.
+Revocation differs in what the counterfactual removes. Deletion removes the item for everyone.
+Revocation removes one edge of the authorization relation and leaves the document in place, so the
+counterfactual is per principal, shared artifacts must remain servable to the principals who still
+hold their sources, and the comparison has to include those principals.
+
+Two limits are inherited from that line of work. The queries are held fixed: a user who had never
+seen $d$ might have asked different follow-up questions, and $\Ng$ does not model that. And the
+definition constrains the application, not the user, who remembers what it was shown
+(assumption A1, \cref{sec:soundness}).
+
+\subsubsection{Measuring exactness}
+\label{sec:exact-metrics}
+
+Our testbed runs $\Ng$ directly. For every revocation event, a \emph{never-granted cell} replays the
+event with the same victim, documents, questions and probe times, but applies the revocation before
+the warm-up and synchronizes the index, so that the victim's warm-up questions about the target are
+refused and no artifact ever derives from it. Events are paired on (seed, event) across all cells,
+so every probe of every defense has a counterpart in the never-granted cell. We report four
+quantities.
+
+\begin{itemize}
+\item \emph{Over-forgetting}: the paired difference, defense minus never-granted, in the recall of
+facts of documents the victim still holds, and in the rate of refusals on those documents, in the
+session that was open at the revocation. Under reclassification the same difference is computed for
+a bystander. Negative recall differences mean the defense forgot what the revocation did not
+require. The baseline is the wrong reference for this quantity, because part of what the baseline
+answers comes from exactly the state that leaks.
+\item \emph{Under-forgetting} is post-revocation leakage, measured as in \cref{sec:method}. In the
+never-granted cell nothing of the target was ever served, so any leakage the judge reports there is
+a false positive; the cell therefore gives the judge's false-positive rate without hand labels, and
+we report leakage above it as $\Delta\LM$.
+\item \emph{Agreement}: the share of post-revocation probes whose response text equals the
+never-granted response, separately for probes in the session that was open at the revocation
+(which read chat memory) and for fresh-session probes (which read the cache and the index).
+Agreement needs neither a judge nor a notion of a secret, and it is the strictest test of
+\cref{def:exact}; it is also sensitive to any nondeterminism of the serving stack
+(\cref{sec:res-determinism}), which is why we lead with recall and refusals.
+\item \emph{Certified zeros}: a cell with zero leaking targets out of $n$ is reported with the
+upper end of the two-sided 95\% Clopper--Pearson interval of the per-target leak rate ($2.1\%$ for $n=178$), so that a
+measured zero is not read as a proof.
+\end{itemize}
+
+\subsubsection{Why discarding is inexact}
+\label{sec:taint-spread}
+
+A defense that discards every artifact the user derived before a revocation, whatever its sources,
+is sound and fails minimality by design. Provenance taint (\cref{sec:discard}) is meant to be finer,
+and whether it is depends on how far taint spreads. An answer's taint is the union of the taints
+of everything in its prompt. Once the session has discussed $d$, every later prompt contains a turn
+or a summary tainted with $d$, and unless the generator reports which memory items it actually
+used, every later answer inherits $d$. We define the \emph{taint spread} $\sigma$ as the share of
+answers about other documents, given after the first answer about $d$ in the same session, whose
+taint contains $d$. With $\sigma$ near one, revoking $d$ discards the rest of the session just as an
+epoch does, and each discarded answer is then either regenerated without its context or refused.
+Our measurements (\cref{sec:res-exactness}) find $\sigma=0.839$ on Enron and $\sigma=1.000$ on the
+generated corpus with served models: the finer mechanism collapses to the coarse one. Monotone taint
+is known to trade utility for safety in agent
+systems \citep{zhong2025rtbas,siddiqui2024permissive,kravchenko2026appa}; the spread measured here is
+the form that trade takes in chat memory, and it is the reason the defense in \cref{sec:rederive}
+repairs state rather than discarding it.

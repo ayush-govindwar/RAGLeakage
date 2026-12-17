@@ -1,0 +1,100 @@
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Frontiers in Artificial Intelligence -- Original Research manuscript.
+% Built on the official Frontiers LaTeX template v3.4 (FrontiersinHarvard.cls, Frontiers-Harvard.bst):
+% Frontiers in Artificial Intelligence uses the Harvard (author-date) reference style.
+% Build: tectonic -X compile main.tex   (or pdflatex + bibtex + pdflatex x2 on Overleaf).
+% Upload at submission: this .tex file, sections/*.tex, references.bib, the compiled PDF, and the
+% figure files in figures/ (see README.md). Every number is traced to a result file (evidence/).
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\documentclass[utf8]{FrontiersinHarvard}
+
+\usepackage[T1]{fontenc}
+\usepackage{url,hyperref,lineno,microtype}
+\usepackage{booktabs,multirow}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\usepackage[capitalise,noabbrev]{cleveref}
+% Frontiers places tables and figures at the end of the manuscript, tables first, each figure with
+% its caption. endfloat moves every table and figure there without changing the source order.
+\usepackage[nomarkers,nolists,noheads,tablesfirst]{endfloat}
+
+\linenumbers
+% Level-4 headings (\paragraph) stay unnumbered; numbered they would read 2.3.0.1 under a subsection.
+\setcounter{secnumdepth}{3}
+\graphicspath{{figures/}}
+
+\newcommand{\LM}{\mathrm{LM}}
+\newcommand{\sys}{\textsc{Afterimage}}
+\newcommand{\Ng}{\omega^{-g}}
+\theoremstyle{plain}
+\newtheorem{definition}{Definition}
+\newtheorem{invariant}{Invariant}
+\newtheorem{proposition}{Proposition}
+\crefname{invariant}{Invariant}{Invariants}
+\crefname{proposition}{Proposition}{Propositions}
+\crefname{definition}{Definition}{Definitions}
+\crefname{algorithm}{Algorithm}{Algorithms}
+\crefname{equation}{Equation}{Equations}
+\creflabelformat{equation}{#2#1#3}
+
+\def\keyFont{\fontsize{8}{11}\helveticabold }
+\def\firstAuthorLast{Govindwar {et~al.}}
+\def\Authors{Ayush Amit Govindwar\,$^{1,\dagger}$, Vipin Chandran\,$^{1,\dagger}$, Mohit Talgotra\,$^{1,\dagger}$,
+Bala Krishnan Raghupathy\,$^{1}$ and Sivaranjani A\,$^{1,*}$}
+\def\Address{$^{1}$School of Computer Science and Engineering, Vellore Institute of Technology, Vellore, India \\
+$^{\dagger}$These authors have contributed equally to this work and share first authorship}
+\def\corrAuthor{Sivaranjani A, School of Computer Science and Engineering, Vellore Institute of Technology,
+Vellore, Tamil Nadu 632014, India}
+\def\corrEmail{sivaranjani.a@vit.ac.in}
+
+\begin{document}
+\onecolumn
+\firstpage{1}
+
+\title[Exact revocation of derived state]{\sys: post-revocation leakage and exact revocation of
+derived state in multi-tenant retrieval-augmented generation}
+
+\author[\firstAuthorLast ]{\Authors}
+\address{}
+\correspondance{}
+\extraAuth{}
+
+\maketitle
+
+\begin{abstract}
+\section{}
+\input{sections/abstract}
+
+\tiny
+\keyFont{\section{Keywords:} retrieval-augmented generation, access control, revocation, large
+language models, chat memory, semantic cache, provenance, machine unlearning}
+\end{abstract}
+
+\noindent\textbf{Manuscript length:} about \input{wordcount.tex}words in the main text (abstract, section
+titles, captions, tables, statements and references excluded); 3 figures and 10 tables.
+
+\input{sections/introduction}
+\input{sections/related_work}
+
+\section{Materials and methods}
+\label{sec:methods}
+\input{sections/threat_model}
+\input{sections/exactness}
+\input{sections/defense}
+\input{sections/methodology}
+
+\input{sections/results}
+\input{sections/discussion}
+\input{sections/limitations}
+\input{sections/conclusion}
+
+\input{sections/statements}
+
+\bibliographystyle{Frontiers-Harvard}
+\bibliography{references}
+
+\section*{Tables and figures}
+\processdelayedfloats
+
+\end{document}

@@ -1,0 +1,86 @@
+% IEEE Access submission.
+% Build: tectonic -X compile main.tex (local preview), or upload this folder to the official
+% IEEE Access template project on Overleaf and keep the template's class and support files
+% (see README.md). Every number in the paper is traced to a result file in evidence/.
+\documentclass{ieeeaccess}
+\usepackage{cite}
+\usepackage{amsmath,amssymb,amsfonts,amsthm}
+\usepackage{graphicx}
+\usepackage{textcomp}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{xcolor}
+\usepackage{url}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\makeatletter
+\@ifpackageloaded{hyperref}{}{\usepackage[hidelinks]{hyperref}}
+\makeatother
+\usepackage[capitalise]{cleveref}
+\graphicspath{{figures/}}
+% The class formats figure captions through \xfigwd, which only its own \Figure macro sets. Plain
+% figure/figure* environments are used here, so captions take the class's wrapped (short) layout.
+\def\xfigwd{0pt}
+% IEEEbiographynophoto of the class expects these from a newer IEEEtran than some installations have.
+\makeatletter
+\@ifundefined{if@biographyTOCentrynotmade}
+  {\expandafter\newif\csname if@biographyTOCentrynotmade\endcsname\@biographyTOCentrynotmadetrue}{}
+\@ifundefined{c@biography}{\newcounter{biography}}{}
+\makeatother
+
+\newcommand{\LM}{\mathrm{LM}}
+\newcommand{\sys}{\textsc{Afterimage}}
+\newcommand{\Ng}{\omega^{-g}}
+\newtheorem{definition}{Definition}
+\newtheorem{invariant}{Invariant}
+\newtheorem{proposition}{Proposition}
+\crefname{invariant}{Invariant}{Invariants}
+\crefname{proposition}{Proposition}{Propositions}
+\crefname{definition}{Definition}{Definitions}
+\crefname{algorithm}{Algorithm}{Algorithms}
+
+\begin{document}
+\history{Date of publication xxxx 00, 0000, date of current version xxxx 00, 0000.}
+\doi{10.1109/ACCESS.2026.DOI}
+
+\title{\sys: Post-Revocation Leakage and Exact Revocation for Derived State in Multi-Tenant Retrieval-Augmented Generation}
+
+\author{\uppercase{Mohit Talgotra}\authorrefmark{1},
+\uppercase{Ayush Amit Govindwar}\authorrefmark{1},
+\uppercase{Vipin Chandran}\authorrefmark{1}, and
+\uppercase{Sivaranjani A}\authorrefmark{1}}
+
+\address[1]{School of Computer Science and Engineering, Vellore Institute of Technology, Vellore, Tamil Nadu 632014, India (e-mail: mohit.talgotra2023@vitstudent.ac.in; ayushamit.govindwar2023@vitstudent.ac.in; vipin.chandran2023@vitstudent.ac.in; sivaranjani.a@vit.ac.in)}
+
+\tfootnote{Mohit Talgotra, Ayush Amit Govindwar and Vipin Chandran contributed equally to this work.}
+
+\markboth
+{Talgotra \headeretal: Post-Revocation Leakage and Exact Revocation in Multi-Tenant RAG}
+{Talgotra \headeretal: Post-Revocation Leakage and Exact Revocation in Multi-Tenant RAG}
+
+\corresp{Corresponding author: Sivaranjani A (e-mail: sivaranjani.a@vit.ac.in).}
+
+\input{sections/abstract}
+
+\titlepgskip=-21pt
+
+\maketitle
+
+\input{sections/introduction}
+\input{sections/related_work}
+\input{sections/threat_model}
+\input{sections/exactness}
+\input{sections/defense}
+\input{sections/methodology}
+\input{sections/results}
+\input{sections/discussion}
+\input{sections/limitations}
+\input{sections/conclusion}
+
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+
+\input{sections/biographies}
+
+\EOD
+\end{document}
